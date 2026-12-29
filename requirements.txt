@@ -1,1 +1,14 @@
+# Core assessment engine
 requests>=2.31.0
+
+# FastAPI backend (Layer 2) — run_api.py / bltf.api
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+
+# PDF report export (run_report.py / GET /report.pdf / bltf.reporting)
+reportlab>=4.0
+
+# Optional: ground-truth state verification against PostgreSQL (--db-url).
+# Not required to run the API or the API-based assessment.
+psycopg2-binary>=2.9.10

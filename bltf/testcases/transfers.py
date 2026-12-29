@@ -25,12 +25,12 @@ class NegativeTransferAmount(BaseTestCase):
     def run(self, ctx: Context):
         c = ctx.client
         attacker, victim = ctx.attacker, ctx.victim
-        a0 = c.balance_of(attacker.account_number)
-        v0 = c.balance_of(victim.account_number)
+        a0 = c.balance_of(attacker.account_number, attacker.token)
+        v0 = c.balance_of(victim.account_number, victim.token)
         amount = -500.0
         resp = c.transfer(attacker.token, victim.account_number, amount, "logic-test")
-        a1 = c.balance_of(attacker.account_number)
-        v1 = c.balance_of(victim.account_number)
+        a1 = c.balance_of(attacker.account_number, attacker.token)
+        v1 = c.balance_of(victim.account_number, victim.token)
         ev = [
             f"Attacker sent amount={amount} to victim {victim.account_number}.",
             f"HTTP {resp.status_code}: {resp.text[:150]}",
@@ -93,7 +93,8 @@ class OverdraftViaRaceCondition(BaseTestCase):
         except Exception as e:  # noqa: BLE001
             return self._finding(Status.ERROR, "Could not provision accounts.", error=str(e))
 
-        start = c.balance_of(attacker.account_number)
+        start = c.balance_of(attacker.account_number, attacker.token)
+        sink_start = c.balance_of(sink.account_number, sink.token) or 0.0
         n = max(2, ctx.config.race_threads)
         # Each request tries to move the *entire* balance. With correct locking
         # only one can succeed; without it, several do.
@@ -109,15 +110,17 @@ class OverdraftViaRaceCondition(BaseTestCase):
         with concurrent.futures.ThreadPoolExecutor(max_workers=n) as pool:
             results = list(pool.map(fire, range(n)))
         successes = sum(1 for _, s in results if s == "success")
-        final = c.balance_of(attacker.account_number)
-        moved = c.balance_of(sink.account_number)
+        final = c.balance_of(attacker.account_number, attacker.token)
+        sink_after = c.balance_of(sink.account_number, sink.token)
+        received = (sink_after or 0.0) - (sink_start or 0.0)
         ev = [
             f"Fired {n} concurrent transfers of {amount} from a balance of {start}.",
             f"{successes} transfers reported success.",
-            f"Source balance {start} -> {final}; sink received {moved}.",
+            f"Source balance {start} -> {final}; sink received {received} (balance now {sink_after}).",
         ]
-        raw = {"threads": n, "successes": successes, "start": start, "final": final, "moved": moved}
-        if (successes > 1) or (final is not None and final < 0) or (moved is not None and start is not None and moved > start):
+        raw = {"threads": n, "successes": successes, "start": start, "final": final,
+               "sink_start": sink_start, "received": received}
+        if (successes > 1) or (final is not None and final < 0) or (received > amount):
             return self._finding(
                 Status.VULNERABLE,
                 "Concurrent transfers bypass the balance check: more value leaves the account "
@@ -146,12 +149,12 @@ class DuplicateTransferReplay(BaseTestCase):
             dst = c.provision_account("dup_dst")
         except Exception as e:  # noqa: BLE001
             return self._finding(Status.ERROR, "Could not provision accounts.", error=str(e))
-        a0 = c.balance_of(src.account_number)
+        a0 = c.balance_of(src.account_number, src.token)
         amount = 100.0
         # Exactly the same transaction submitted twice.
         r1 = c.transfer(src.token, dst.account_number, amount, "invoice-42")
         r2 = c.transfer(src.token, dst.account_number, amount, "invoice-42")
-        a1 = c.balance_of(src.account_number)
+        a1 = c.balance_of(src.account_number, src.token)
 
         def ok(r):
             try:
@@ -194,9 +197,9 @@ class TransferToNonExistentAccount(BaseTestCase):
         except Exception as e:  # noqa: BLE001
             return self._finding(Status.ERROR, "Could not provision account.", error=str(e))
         bogus = "0000000000-does-not-exist"
-        a0 = c.balance_of(src.account_number)
+        a0 = c.balance_of(src.account_number, src.token)
         resp = c.transfer(src.token, bogus, 100.0, "to-nowhere")
-        a1 = c.balance_of(src.account_number)
+        a1 = c.balance_of(src.account_number, src.token)
         ev = [
             f"Transfer of 100 to non-existent account {bogus!r} -> HTTP {resp.status_code}: {resp.text[:120]}",
             f"Sender balance {a0} -> {a1}.",

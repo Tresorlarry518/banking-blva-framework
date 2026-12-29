@@ -92,8 +92,8 @@ class BankClient:
     def check_balance(self, account_number: str, token: Optional[str] = None) -> requests.Response:
         return self.request("GET", f"/check_balance/{account_number}", token=token)
 
-    def balance_of(self, account_number: str) -> Optional[float]:
-        resp = self.check_balance(account_number)
+    def balance_of(self, account_number: str, token: Optional[str] = None) -> Optional[float]:
+        resp = self.check_balance(account_number, token=token)
         if resp.status_code == 200:
             body = resp.json()
             if body.get("status") == "success":

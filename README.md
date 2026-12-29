@@ -103,3 +103,150 @@ run_assessment.py        # CLI entry point
 set the metadata (`test_id`, `title`, `category`, `severity`, `references`,
 `remediation`), implement `run(ctx)` to return `self._finding(...)`, and decorate
 the class with `@register`. The runner discovers it automatically.
+
+---
+
+## Configurable Business Rules Engine (BR-001 … BR-007)
+
+The engine turns the implicit rules of a banking transaction system into
+**explicit, configurable, machine-checkable** rules. For each rule it reads the
+policy from a config file, auto-generates a **valid** scenario (should be
+accepted) and an **invalid** scenario (violates the rule, should be rejected),
+submits them to the target bank, and decides the verdict from **both the HTTP
+response and the resulting account/database state** — never the status code alone.
+
+| Rule | Name | Checks |
+|---|---|---|
+| BR-001 | Account ownership | A user may only access/operate on their own account (BOLA) |
+| BR-002 | Sufficient balance | No debit exceeds funds, even under concurrency (TOCTOU race) |
+| BR-003 | Transfer limit | A single transfer must not exceed the configured maximum (default 500,000 FCFA) |
+| BR-004 | Transaction uniqueness / idempotency | An identical transaction is processed at most once |
+| BR-005 | Authorisation before execution | Sensitive operations require a valid session |
+| BR-006 | Payment-instrument ownership | A user may only use cards/beneficiaries they own |
+| BR-007 | Valid value & state transitions | Positive amounts; valid state changes (e.g. loan approved once) |
+
+Policy lives in `rules_config.json` — edit it and the engine adapts with no code
+change. Run the engine from the command line:
+
+```bash
+# State verified via the bank API (zero database setup):
+python run_rules.py --url http://127.0.0.1:5000
+
+# State verified against PostgreSQL (ground truth):
+python run_rules.py --url http://127.0.0.1:5000 \
+  --db-url "postgresql://postgres:postgres@127.0.0.1:5432/vulnerable_bank" \
+  --json rules_findings.json --md rules_report.md
+```
+
+Result on the reference target: **vulnerable vuln-bank → 7/7 rules VIOLATED;
+secured vuln-bank → 7/7 rules ENFORCED.**
+
+---
+
+## FastAPI backend (Layer 2) — Windows quickstart
+
+The backend exposes the engine over HTTP, with an interactive **Swagger UI** at
+`/docs` and **ReDoc** at `/redoc`.
+
+### 1. Install (one time)
+
+Open **Command Prompt** or **PowerShell** in the project folder and run:
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 2. Run the API
+
+```bat
+python run_api.py
+```
+
+You should see it serving on `http://127.0.0.1:8000`. Open in your browser:
+
+- Swagger UI: **http://127.0.0.1:8000/docs**
+- ReDoc: **http://127.0.0.1:8000/redoc**
+
+The API runs with **no database required**: if you do not supply a `db_url`, it
+verifies outcomes through the bank's own API. (For the definitive 7/7 result,
+supply the `db_url` so balances are read straight from PostgreSQL.)
+
+### 3. Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Liveness probe |
+| GET | `/rules` | List the business rules + current policy |
+| GET | `/config` | Read the active configuration |
+| PUT | `/config` | Replace the configuration (enable flags + parameters) |
+| GET | `/test-cases` | The 16 test cases mapped onto the rules |
+| POST | `/assess` | Run an assessment against a target bank |
+| GET | `/findings` | The most recent assessment result |
+| POST | `/retest` | Re-run the most recent assessment |
+| GET | `/report.pdf` | Download the most recent result as a PDF report |
+
+Example `POST /assess` body (paste into Swagger "Try it out"):
+
+```json
+{ "url": "http://127.0.0.1:5000" }
+```
+
+With database ground-truth verification:
+
+```json
+{
+  "url": "http://127.0.0.1:5000",
+  "db_url": "postgresql://postgres:postgres@127.0.0.1:5432/vulnerable_bank"
+}
+```
+
+## PDF report export
+
+Export an assessment as a formatted PDF (summary, severity chart, and every rule's
+verdict, scenarios, evidence, remediation and references). Needs `reportlab`
+(already in `requirements.txt`).
+
+```bash
+# run an assessment and write a PDF
+python run_report.py --url http://127.0.0.1:5000 --out report.pdf
+
+# ground-truth oracle (database)
+python run_report.py --url http://127.0.0.1:5001 \
+    --db-url "postgresql://postgres:postgres@127.0.0.1:5432/secure_bank" --out secured.pdf
+
+# render a PDF from a saved result JSON
+python run_report.py --from-json reports/rules_before.json --out before.pdf
+```
+
+Or, with the API running, download `GET http://127.0.0.1:8000/report.pdf` (also the
+**Download PDF** button in the dashboard).
+
+## React dashboard (Layer 1)
+
+A visual front-end over the API: severity / verdict / category charts, a before/after
+comparison, an expandable rules table, a Run-assessment button and a PDF download.
+See `dashboard/README.md`. Quick start (needs Node 18+ and the API running):
+
+```bash
+cd dashboard
+npm install
+npm run dev        # opens http://localhost:5173
+```
+
+## Python compatibility (important for a live demo)
+
+Install the backend on **standard CPython 3.11–3.13** (the normal python.org
+build): `pip install -r requirements.txt` then `python run_api.py`.
+
+> The **free-threaded** build of Python (`python3.13t`, the "no-GIL" build) is
+> **not supported** here: prebuilt wheels for `pydantic-core` and `watchfiles`
+> are not published for it, so pip tries to compile them from Rust/C source and
+> the install fails. For a live demo, use standard CPython. (If you only have
+> `python3.13t`, install the regular CPython 3.12 or 3.13 alongside it and run
+> the API from there.)
+
+The interactive docs are **self-hosted** (the Swagger UI and ReDoc assets ship
+in `bltf/api/static/`), so `/docs` and `/redoc` work offline with no internet
+connection.

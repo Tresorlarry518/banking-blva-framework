@@ -26,9 +26,9 @@ class NegativeBillPayment(BaseTestCase):
             payer = c.provision_account("bill_neg")
         except Exception as e:  # noqa: BLE001
             return self._finding(Status.ERROR, "Could not provision payer.", error=str(e))
-        b0 = c.balance_of(payer.account_number)
+        b0 = c.balance_of(payer.account_number, payer.token)
         resp = c.pay_bill(payer.token, biller_id, -750.0, payment_method="balance")
-        b1 = c.balance_of(payer.account_number)
+        b1 = c.balance_of(payer.account_number, payer.token)
         ev = [
             f"Paid biller id={biller_id} amount=-750 from balance -> HTTP {resp.status_code}: {resp.text[:150]}",
             f"Payer balance {b0} -> {b1}.",

@@ -1,0 +1,308 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R /F4 5 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F4 /Subtype /Type1 /Type /Font
+>>
+endobj
+6 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
+>> /Border [ 0 0 0 ] /Rect [ 110.8794 246.6661 185.0504 256.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+7 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/Top10/A01_2021-Broken_Access_Control/)
+>> /Border [ 0 0 0 ] /Rect [ 192.1394 246.6661 263.0039 256.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+8 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/639.html)
+>> /Border [ 0 0 0 ] /Rect [ 270.0929 246.6661 306.9319 256.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+9 0 obj
+<<
+/Annots [ 6 0 R 7 0 R 8 0 R ] /Contents 35 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 34 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+10 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/)
+>> /Border [ 0 0 0 ] /Rect [ 110.8794 611.6661 185.0504 621.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+11 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/Top10/A04_2021-Insecure_Design/)
+>> /Border [ 0 0 0 ] /Rect [ 192.1394 611.6661 263.0039 621.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+12 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/362.html)
+>> /Border [ 0 0 0 ] /Rect [ 270.0929 611.6661 306.9319 621.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+13 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/367.html)
+>> /Border [ 0 0 0 ] /Rect [ 314.0209 611.6661 350.8599 621.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+14 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/)
+>> /Border [ 0 0 0 ] /Rect [ 110.8794 412.1661 185.0504 422.3661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+15 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/Top10/A04_2021-Insecure_Design/)
+>> /Border [ 0 0 0 ] /Rect [ 192.1394 412.1661 263.0039 422.3661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+16 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation)
+>> /Border [ 0 0 0 ] /Rect [ 270.0929 412.1661 332.9079 422.3661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+17 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/)
+>> /Border [ 0 0 0 ] /Rect [ 110.8794 235.6661 185.0504 245.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+18 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/799.html)
+>> /Border [ 0 0 0 ] /Rect [ 192.1394 235.6661 228.9784 245.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+19 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/03-Test_Integrity_Checks)
+>> /Border [ 0 0 0 ] /Rect [ 236.0674 235.6661 298.8824 245.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+20 0 obj
+<<
+/Annots [ 10 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R 16 0 R 17 0 R 18 0 R 19 0 R ] /Contents 36 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 34 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+21 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/306.html)
+>> /Border [ 0 0 0 ] /Rect [ 110.8794 622.6661 147.7184 632.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+22 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/Top10/A01_2021-Broken_Access_Control/)
+>> /Border [ 0 0 0 ] /Rect [ 154.8074 622.6661 225.6719 632.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+23 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
+>> /Border [ 0 0 0 ] /Rect [ 232.7609 622.6661 306.9319 632.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+24 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
+>> /Border [ 0 0 0 ] /Rect [ 110.8794 434.1661 185.0504 444.3661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+25 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/639.html)
+>> /Border [ 0 0 0 ] /Rect [ 192.1394 434.1661 228.9784 444.3661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+26 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/Top10/A01_2021-Broken_Access_Control/)
+>> /Border [ 0 0 0 ] /Rect [ 236.0674 434.1661 306.9319 444.3661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+27 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/20.html)
+>> /Border [ 0 0 0 ] /Rect [ 110.8794 207.6661 142.9924 217.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+28 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cwe.mitre.org/data/definitions/841.html)
+>> /Border [ 0 0 0 ] /Rect [ 150.0814 207.6661 186.9204 217.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+29 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation)
+>> /Border [ 0 0 0 ] /Rect [ 194.0094 207.6661 256.8244 217.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+30 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows)
+>> /Border [ 0 0 0 ] /Rect [ 263.9134 207.6661 326.7284 217.8661 ] /Subtype /Link /Type /Annot
+>>
+endobj
+31 0 obj
+<<
+/Annots [ 21 0 R 22 0 R 23 0 R 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R 29 0 R 30 0 R ] /Contents 37 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 34 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+32 0 obj
+<<
+/PageMode /UseNone /Pages 34 0 R /Type /Catalog
+>>
+endobj
+33 0 obj
+<<
+/Author (\(anonymous\)) /CreationDate (D:20261229220252+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261229220252+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (Business Logic Vulnerability Assessment Report) /Trapped /False
+>>
+endobj
+34 0 obj
+<<
+/Count 3 /Kids [ 9 0 R 20 0 R 31 0 R ] /Type /Pages
+>>
+endobj
+35 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2175
+>>
+stream
+Gau0EgN&cS&:O:So\1jp'qQ?Hk[CN&7BrD(f![o.Wf9q](l`)>#o#YMqX:nKS$!lMb>C8*L?ULBqFpY-L]YC'c2RHM!%0B=^Sa=7\9C2l+i(dATmQFtL_ao$Ak7\;'J)fa>=seOYh>\fZu$!OjVBXH]]'qj+eB[I9j5B+_&5Qn?pmAd$pYZbE_L(T]/tbmaW_$XPpC;\9`cEN/>f+u^"Zp5UlWku&o=#90SPXX7reA0g`PIgL$lMe*:u+;Fq't`Q%?,uNnSf(1`KE66T.JfS'mTBY7@>)"bmR(0cflq3j'8p<8*!%1nFB$O"%CDJfi]&#pB<%i&Wej>5:+-bLlEaWX!#eokqH2_+ePT7uM<pBtR"*Dr0jGFK./"W>bM'D``n3fqkdn*1*oO@6KetpVO:*q+;;&bL#X*J_DUg;>?-#+-$b6E""B:[\\TcL-lrM#T0*RKpdW4#g5%ue'SAtn7`!^P_FB3`2[o!i=JtK,Dft>]\3LFf#lB@V#Xq.\^<%d`!Yqh*g+ZW0!8cYZtq\^C4hTO9PkKq28F9e;K.pK4/9bo-(l<lksC0!Q=@uV_mZ*<Tmd<BBd4TRWF;La%g+a!n"SHQJE%D(UicB?i6F\S$N2DKp'4S*C#eAJ$&2FdL+O'4a4_W?'#ubq,:M8!>bdT!(4@o4'roCuA5#$TRAHer;Fm`2gZ"=n0s[DeU@pPgnF&kG1,)Bq(rb:$/S?`nl'tSHMXic1HVBaoXh:pn%(B:Wn1JWEB(M,LIaq0CNsVCJ68qt)<ATtR:7uL-DMmTB\s+\TBMPOiYa:SI?'F]^qLh^k+,&YsS0W(N#`3k(0c%e-=^MHFQIJtdJ!!P^GWOLkN%r-cJ,>8P`qtqd^(afp[!?%]S$_,/,>r#1%57pA)UM+adl+`8VcA\@ioFrGKjgH!:6[r,ZYls47^,9mL/s8-bZBa,\_moq:s9M36d8(\MM+T9XVhj_`TRLNf=N*lGd%F=BL&(:q3UKcr'WVkV.O.J?QUc._$_;sbIc@(R=gEPK!O)#Y'#6!l?q-_OjtEr#:Z!q>2Zj?[q!L%fl&uYSL^PQ0!;&g-IcqA]'KhpkO//=Io0Q&nt@*1S!:EqkGMtcARd#A#6L4TFG]s9q!S(O`sq[YW`t\,&"mfP/gj5K5(_mEnCkHL<Yq17/1N7JfJ;oJf@G?uZ1C`e9D`&.TOAA%bE\&6lnG0M*N--8bDg<ud]gs;)1NAtg'!9VHPKB."DZ-3!Td%K=u3@6>/*?T2"rJuk)SN/SV3;e,q9D5>cZ.+@_I]$oc=q;(*Sur$X%6K]Cf3+DmQm51pX5"-M?^nK,5msp&<l_7pSGpEUp>Wl2,q:#ZHP.LFQ'eK6]gA+]qHp"l(g+DQED%*r/.#).aEga-/IX&m1QboVZkJPK?9ud<k3NbDX(rI(/4Tou;,I)Vd+6cB!"O=a>DUloR?Ki9l%,`K*/IDRDfM8"@THF;Ohnj\rG@n)a;tXW1rn)L#!%?[<ufB8@Q9]NOXfoiL4?BAE3s?R0>B;_cM/7uX<("tpr`1s\q%+:9:*=$`pQ"CA(-E;F7`AZ0"!W;)DVK!>Y]IH3=S@h<Ci@1mq^WgAp77b)4?(Ii'm0"Y.BDgs0"2-M]LH#65r06>`#\oV5Jk0Trr+dq4Zk2WR&og3"#&Zb+F@bRW>DsG(t\cD]F@!Ld^ceiY+?;X-Obdqj"kR@K?IlSG6Qil+@0XdGmS5$(-Lunj!9J2J!bo8!;K4X&lQo>EiR5mL06_)d-^%-[P>7^qn>i^CNRHn2D9j!=IOkSjNkCg"1VOmgoMV^_YVnicf<K?RGF+T8/k049C3?!>`%\=EYg*GC6caF*h:/1_6?7[VD[_mBll^8<ooqKch/@3;=#Po_SAJN:+OSI9Q;.Ifpi'A36h5miga;3!3c%eI+XT+,C5!tPZ2,iPN97nWL[Y<=?V"[_+,RSXRHn;R0R3fP'(PJ/@0gC8FDsF.`lVhA^a$JnoF)TdU)iLL0/nVR0c6,d.<JHL`YD#;!=Yd]kdjU`"icI]JRnh`.->EUnS>oTVZo?GMf@l#NKICKp:;mQMR2!WEF8<6Dl)NLQ3i>,1(bZ5orZu.S"d6:BmInBJ@97KIKe%Q<3:A0Vi#fZ.>cU]-l[+K^`pNIa]4_0-L"N"J2t`Ynjg^\k8"**iHoZ0;7DJ6*dJs%%2ou~>endstream
+endobj
+36 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2289
+>>
+stream
+Gb!ku=]='G&:WeDoV5"268PAM.]FW3"B%f6[TFU%q]M[hdDh=h*<H3;m26q1_#aeaZDfEW=kAV0YPJ%\(',/"7/hNV^j?=[NX67(c4#N+B]+8iOgFXhLQj#XVO4Aug0bgmYmc9C4FF6Qa3"!Lo`eF1J_lm"!\7m@^udd-"JUh%HcN3m?QlFe=VQq@Uq2RV]OEq)!kn?gJZ@.(E;kS5X;rY`C_h6rO#"4ckAK@#H/ElljS4VIPq:-U'uj2dR%bB`.AfjWNSm^G@2TK7VP0DG-l.Xg)H`k'#rQ+@k6ZpsS*m9q5`8W]%$5MLap(ht@.0J7-0M=<Id`?HZVQA%kieTJ?gf!#7As\Je4)smUu@pTeu"//$/!\YXONWjPisGBRV&S2/WDo81O^>lbC+=B2bI@/$fVGD#k'*+[bTqtar1+)(IRnSCS>%=R\d'nKo;UXEB0drkN)9Q8ZT0uMG_'\=F6.2lV%`ZYr"-a/5FU29UaW0`Z`SoLhGZ;Wut'O>qG+=pE>I2NPP5"36,\>o/)(j-j9J!j7ll>rTON-pM/!SBKH4'3ebpd653oPE\@pg3:'*3g<G5A]FXeG#kH'WGC"8ij[m<6DlIh4Jnhc@[nsHY:0P;,pS$t"rAm:pDM%4Z&?Y>iL;cco4qoMso%O?B1,p6`8*A0)`V9[=D?NETAe>T3Am-+jXiOIN)ak/WI5sJ1%l`j0HhK11CU8G.?d[:eUbEAJl"Xebl`'sm8kNZBMD_;r0rXK7X/_nO:a)i$)\d;k%Se#,*2okYeBYfj6;Hnj\OF!lfjPUr)8mB'IcAX.R.d&VTlYB3h0k$5a.n]jiKHCZ$F13#h0hAQ/bo#r%jN'?.oU#U^XIq<B1X*"EUH#"HG[!NM%C,r#j<Blk++)]T#Q'8n^b2hkjl^oUd=Vn`Uu2WNt7!!0cm_<Uj8E5B6=cshRA"C8Z%`@Qqc!iE=ZXeM('^\5h4u59iLJ(^dMG6Q?;]ug6rYTo^GM#CWo06#Hl.&b5I<A,a&JD=W@X;4.e/P[UO9m0_5B$a.5T3n1hE3I_7X)_QX86;.)/"C1"]WcN^WBL)F6fN5hVRO]2kK'u#,Ia%U]20a"'.>"O)tR)e'-Oj$k*]8n,aN:o$oH#=mk<K(B6gr1_0)<887ajA!1O/JhCG$&tYSdALaF=7Q((`;uiAji5V"JU*`GrRf+*1ic@qc'Dn,TBZsR-OiR9fsftT+<SF"(oog#Nk&-lF,C,+0A)EJTK@XX0=qZ1GTEu)NN%YF&Sd01N:?h?REf<6#]sKY<S)f_\7%;75X`-%a]'eYa+Q9gu+Q\4,V+d%#)0dnNjF"c`.nB5=jM/63s$Z.lpGGM`FK!#Z)<@\tM"<s!gH''bbA<3e,J.0Za6c"bEi*L2UCk+BZSR^jAs:?l%^ukScba9&nmm(`f/RI-qR<e7ckoZg300OXRCfoi*30AGujo-1;Y[M"!D4Y4DcL6h`JEZ%-d\;(!b7$47Y`&>Z."Y`A4lQ%W.',\dUghBT?4-3BgcgjG\"[b/V/%EHBH_s)%DkgbODlJC]'"E(YL'I[+\f'cfXBXYV-7aJ7F$IUg!'ooJ8?nRbP&NL_WZs[QH$FD$<dk(2::)BbD<ZM+]7=o-5<eh@^>`TQjk;uf?pq8HAEPL+XC/AS3!jOIl]0q8-ZMgCjdg(S=2%9%[mc@S?fSbLt'r+oj"\9GeY%^ogjlQTN2+bI]73<8-b=H!5_@;Na>?P@B\Egb"grG,_.8PV.,e]M8G$uE-X(%%JRo^W&_K;/GjAM73],9mS<.AIGI5u:2%,P>b4q1K>5p+X%,QQ>+>C$)SQ'oX-\#m&=L0B=<*X+cK*q;(@4hsSr(NCeuK)\X'b-7c<ml%JD79pe;[bAkfN't0DR:nQ:$[tY<.mu%Ah''WJJrgp;/94P>mhMe^F$F$iNQ@0!$Hd^LW0kL/(+E"#1Rs@^jg8_TMJI2&j8<Z;#O-gb@.%GW/`m*h4.mOf>O?Q.ep7/]b>T;3C2^Gp>(3SbD<m`p.(/_b\oB8'8:4cIO6,Q8oTbgm[9?DnM(ZJu2jd+DX***_Y+46"4IjA.Ng#Gd1b@ll>u6`%;s'j&J[M`GGHOb2;TUEd.e0g6TMr=^2Eh.X*h]nFjpSE81&m@@M.jMIF8>dFOh0L5?hPX<:re,ogL93[BeSSBb3k/lIBX:3qdi-gr(&&o[K5XWWl^`ZMj&9q>(HB6q/)kij!MTb+Bm%s:ITa6P<o<"?0od=io"/gTqXP_g@g0cZU95,Y'g:pdFPGVCu*MLU6.r0?D*,/CYckQ5BlcCA,~>endstream
+endobj
+37 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2450
+>>
+stream
+Gb!l!CN&7A')eD/0q[lGMceq*cb6gl*7oHMBp(O2?(fG2Tu`1fXt7,JPgo[)G=]lbm+>XplX7!,#[k>:O`P-sn8K'K"TPG"NQ2#H+WR+PTFA[BTXJE!GR=?<i/[tD\+I2l&`NuP\_Qa]QXW1,9_;gT3gdU3kVo^^r<[Gl!uj/eKk$d9C41KPlgZQ!*8bCRj;r@^4Q7*"E"k8o)0?.(hEq!!*5^-t>Et8[9T#cBndOs*6S8Ou5=JhV)nJc=SXS$RppZV,GDX:!nUOi(R@rY%/?gQ5laX[Pn`[Nl8!T4)l=,D7=c>*P3d?[;4FGa%"rEXE"ks$ZHS"Yo$BO4G#/9M$<<'iH(Y>#0YlDTK)h)*Rc3IdD)mB=5k0Sjdef`9Ine;-74Kg@!!MbY[Q>Lue#rM.bW"c"3:>\>rN^Zf1S7e\Bdrhgl&%COiaJ?a,qHB:uL@H8sq"T#c(<:F>!9Y/2k8V+AY_Y:KM`+)JZE_nJkA"PT;K[lLEfFoXV`9AsA49BC:BL*DO=#RTpnLHW-m4,>-r#F-@=X399O^D!Lg>l>Ros]q6W)hpljsULQOlANfgrn<Rb$GQ&V@KeGmk`pg%)c7-r#E&>$+RPNW(aM)RD9M`m/GCe6SN^I?[3(D!\)@2Fjfkl*^Tf<W"ihE=(H-YC@5bf<jEjGU"VK1H!!Vfq*,'bWej9i)8C@Is$'#kcIF-(D+-.^E+Rm-<=VE%7Z`+Z]QuYM$k*EPj-h"A)8rc@2YfG5,NQ%.,n%;c-YaC=T9Gf_sdjI+YBSTZ[I/irCSp6acD)RO8[p1Ib`#:>H$m78DXR9g<G[[H)JkNM/8.ZNtDGc4+q%g?+c"%a;u^T;L>SYnd1l_SD^DJPtggHXOCW^c6<eM2rGXME(61D.guYl/;?`+H:q\uSP7H\Eo;fu0WH<WKJEe;6GtW\`#3,RN8req4=WN179M/aWHhYDFj@,^_B3>f\?Cc8;bL,ZO-1>jPne.d@iP?VaNjU]l)uiY=.tZm?skao4:!C_UIDj)*qhek4.NhR;L-;fYC:HhZ$UiHkn<iQ&On]C^U_]#GRIG@P7';sr>K6$f*'+G_k3[F"N.K4&)_J.-u6[ppO.;c$gKJ#Ah*Le_N?O10BVQ81Ud,L^f!f+a3"/r;m6>I(1P2>9T(V,A$A,:Eh#D.0nnAI$-Zt]K<=q#Q*'I8O`V72a-[C.,V)JiWDgm11Eh[sAFe%\XU]5&q#?UmFh$%^m4T6W?&5PUbf<%bQ'l8UX[]f-R$`,M76D<(GPIEDZAMOR>raJ(hJ-B1(R]M=iZsZnWnd/".e-#&<VRa'0Fo5#&:Z"Zk\),E-UX]sCntSo%]%Aa)lnGJ(=_V']$[iGX>nf]:WtB;!&\V)hR>"@*D4o#Z^[+3n<E`^P_tJe8HT+@/i(HWm!\`5>F&.aWStRh,VG;NS)R(hpm#Ekm;F,N*Od+HR$QQA^bXd%8[R1mgZLDsnuSTfXVhT,DE5n&'dQa,A8ABW?jI`[5-OVgm#>HK$EEbW7XJlaW[p,9E9=N)._)+>2>`pg_?TV+h9,ZQ:o',6YQ5IiE\Oqi'C,/6Xi;i)KbWG&_0sGTF_YthN[c(8nt;8.h/3R8o%r]S<-Ep2-Pr,9lFb*C0VGkp,&L@IpFf[[msaXrX1(hJI5'D.).c5NlNG"_==)m4FWjFC8^rCPT;c5/BCEV%)E.([1;'Ye.NH?I/jDLpq=?5-em!:3@<as)i$,htFY>tO-f"Fi>*<_@)NF>\.9K<:pAtFjimNU&GEUR#!i9Fm##126Z0ebTd^O<DG'#06ldZkSf<:@3:hjFT_^QcXL<\(6eL[ea"VIPUUnjj`VuXml109/I,J'!kO&3^SA'OobOU]iSHLSPU/QeN]0#HtLWbuQN3X.NQ%MJZJX,/jkCDeh-!Q"3B+to51^ZX-GCp;D5:mWcr9:UDkoLb(:4Zi9d$Y4Y(X#RKX[lm>t4-q^pn$Nd6]<p]YLuMN1Pkm1_DWDsO-fjS[%$+@NFGRrU&k+:YBu)2G_tFsuQ\tYc`h2D,./el&cZ/^D7L]cLSM(91EtXB_dH2ue1X\&Tlj\WRgU%1n=":])!_Y1RHC`M^Qt3)$^8gAM`1P;`(O?tT(ne(:K@="(),Y&$pGbi618N#O6$].g[`D4+%+0^iPJdhXCFWVP.No;p*CN`U_\TjE'J'U3\<9aTi63]`1;^s9Hp$j.qYF&h^jk9:XVp!&OpgXJX36iZRp]e*?I-+4I$=>M)kM1IhV[=aCAUs(o@D<>^Zt!>E6u;04mf:u%6[n/em$%aqLdZ#ls[S'eE<1Mh5f4SY<2NQh>WQ5_=gQq^@rP<4;RD[q">.J[=]JXhUG\`pmK4gb0U#cB>M^VleA98qY$UT<J1/o<SNgWU&KO.(TL8B1_sg>A#O%sD,@('JA0J#.Z*e@P[Y<XCePfD1B5rJ*'DJU<FS8/CY=amI5S.bi.(3kkh,~>endstream
+endobj
+xref
+0 38
+0000000000 65535 f 
+0000000061 00000 n 
+0000000122 00000 n 
+0000000229 00000 n 
+0000000341 00000 n 
+0000000460 00000 n 
+0000000565 00000 n 
+0000000804 00000 n 
+0000001011 00000 n 
+0000001210 00000 n 
+0000001445 00000 n 
+0000001699 00000 n 
+0000001901 00000 n 
+0000002101 00000 n 
+0000002301 00000 n 
+0000002555 00000 n 
+0000002757 00000 n 
+0000003073 00000 n 
+0000003327 00000 n 
+0000003527 00000 n 
+0000003829 00000 n 
+0000004117 00000 n 
+0000004317 00000 n 
+0000004525 00000 n 
+0000004765 00000 n 
+0000005005 00000 n 
+0000005205 00000 n 
+0000005413 00000 n 
+0000005612 00000 n 
+0000005812 00000 n 
+0000006128 00000 n 
+0000006452 00000 n 
+0000006740 00000 n 
+0000006810 00000 n 
+0000007124 00000 n 
+0000007198 00000 n 
+0000009465 00000 n 
+0000011846 00000 n 
+trailer
+<<
+/ID 
+[<99fba6ff65f0c32f5b7a226208890bcc><99fba6ff65f0c32f5b7a226208890bcc>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 33 0 R
+/Root 32 0 R
+/Size 38
+>>
+startxref
+14388
+%%EOF

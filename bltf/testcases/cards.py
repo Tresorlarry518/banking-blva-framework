@@ -76,11 +76,11 @@ class FundingExchangeRateTampering(BaseTestCase):
         if made.status_code != 200:
             return self._finding(Status.ERROR, "Could not create card.", error=made.text[:200])
         card_id = made.json()["card_details"]["id"]
-        main_before = c.balance_of(ctx.attacker.account_number)
+        main_before = c.balance_of(ctx.attacker.account_number, ctx.attacker.token)
         card_before = _own_card_balance(c, ctx.attacker.token, card_id)
         inflated_rate = 100000.0
         resp = c.fund_card(ctx.attacker.token, card_id, {"amount": 1, "exchange_rate": inflated_rate})
-        main_after = c.balance_of(ctx.attacker.account_number)
+        main_after = c.balance_of(ctx.attacker.account_number, ctx.attacker.token)
         card_after = _own_card_balance(c, ctx.attacker.token, card_id)
         ev = [
             f"Funded card id={card_id} with amount=1 and injected exchange_rate={inflated_rate}.",

@@ -24,6 +24,7 @@ _DEFAULTS: Dict[str, Any] = {
         "BR-005": {"enabled": True},
         "BR-006": {"enabled": True},
         "BR-007": {"enabled": True},
+        "BR-008": {"enabled": True},
     },
     # Concurrency used by race-condition scenarios (BR-002).
     "race_threads": 12,

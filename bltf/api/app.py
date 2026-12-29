@@ -287,6 +287,8 @@ def create_app() -> FastAPI:
             "summary": engine.summary(results),
             "rules": [r.to_dict() for r in results],
         }
+        from ..core.cvss import enrich_result
+        enrich_result(payload)  # add a CVSS v3.1 base score to each rule
         with state.lock:
             state.last_result = payload
             state.last_request = req

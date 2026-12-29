@@ -126,6 +126,8 @@ def main() -> int:
         payload = {"target": args.url, "state_oracle": probe_kind,
                    "config": cfg.to_dict(), "summary": summary,
                    "rules": [r.to_dict() for r in results]}
+        from bltf.core.cvss import enrich_result
+        enrich_result(payload)  # add a CVSS v3.1 base score to each rule
         with open(args.json_path, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=2)
         print(f"JSON written to {args.json_path}")

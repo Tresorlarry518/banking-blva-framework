@@ -9,6 +9,7 @@
     "BR-004": { "enabled": true, "dedup_window_s": 60 },
     "BR-005": { "enabled": true },
     "BR-006": { "enabled": true },
-    "BR-007": { "enabled": true }
+    "BR-007": { "enabled": true },
+    "BR-008": { "enabled": true }
   }
 }

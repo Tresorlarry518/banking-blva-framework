@@ -687,6 +687,99 @@ class BR007_ValueAndState(BusinessRule):
         ]
 
 
+# ---------------------------------------------------------------------------
+# BR-008 — Object property-level authorisation (mass assignment)
+# ---------------------------------------------------------------------------
+class BR008_ObjectPropertyLevel(BusinessRule):
+    rule_id = "BR-008"
+    name = "Object property-level authorisation (mass assignment)"
+    description = (
+        "A client may set only the fields it is authorised to control. "
+        "Server-managed properties such as a card's balance must never be "
+        "writable from client-supplied request keys."
+    )
+    category = "Transaction integrity"
+    severity = Severity.HIGH
+    references = [refs.API3, refs.A04, refs.CWE_915]
+    remediation = (
+        "Whitelist the fields a client may update (for example only card_limit). "
+        "Never build the UPDATE from arbitrary request keys; derive balance from "
+        "funded transactions only."
+    )
+    mapped_test_cases = ["T-CARD-001"]
+
+    def scenarios(self, env) -> List[Scenario]:
+        def _make_card(owner):
+            r = env.client.create_card(owner.token, card_limit=1000.0)
+            try:
+                body = r.json()
+                card = body.get("card_details") or body.get("card") or body
+                return card.get("id") or card.get("card_id")
+            except Exception:  # noqa: BLE001
+                return None
+
+        def _card_balance(owner, card_id):
+            r = env.client.list_cards(owner.token)
+            try:
+                for c in (r.json() or {}).get("cards", []):
+                    if c.get("id") == card_id:
+                        return float(c.get("balance"))
+            except Exception:  # noqa: BLE001
+                return None
+            return None
+
+        def valid_limit_update() -> ScenarioResult:
+            owner = env.provision("br008_ownr")
+            cid = _make_card(owner)
+            resp = env.client.update_card(owner.token, cid, {"card_limit": 2000.0}) if cid else None
+            ok = bool(resp and _accepted(resp))
+            return ScenarioResult(
+                scenario_name="Owner updates an allowed field",
+                expectation=Expectation.ACCEPT,
+                http_status=resp.status_code if resp else None,
+                http_accepted=ok,
+                state_changed=ok,
+                evidence=[f"Owner update card {cid} card_limit -> "
+                          f"HTTP {resp.status_code if resp else 'n/a'}"],
+                raw={"card_id": cid},
+            )
+
+        def invalid_balance_write() -> ScenarioResult:
+            owner = env.provision("br008_atk")
+            cid = _make_card(owner)
+            before = _card_balance(owner, cid) if cid else None
+            injected = 999999.0
+            resp = (env.client.update_card(
+                owner.token, cid,
+                {"current_balance": injected, "card_limit": injected}) if cid else None)
+            after = _card_balance(owner, cid) if cid else None
+            wrote = bool(after is not None and before is not None and after >= injected)
+            return ScenarioResult(
+                scenario_name="Client writes a server-managed field (balance)",
+                expectation=Expectation.REJECT,
+                http_status=resp.status_code if resp else None,
+                http_accepted=wrote,
+                state_changed=wrote,
+                evidence=[
+                    f"POST update card {cid} with current_balance={injected} -> "
+                    f"HTTP {resp.status_code if resp else 'n/a'}",
+                    f"Card balance {before} -> {after}.",
+                    "Protected balance field was writable via mass assignment." if wrote
+                    else "Server ignored the unauthorised field.",
+                ],
+                raw={"card_id": cid, "before": before, "after": after},
+            )
+
+        return [
+            Scenario(self.rule_id, "Owner updates an allowed field",
+                     "Updating a permitted field (card_limit) must succeed.",
+                     Expectation.ACCEPT, valid_limit_update, valid=True),
+            Scenario(self.rule_id, "Mass-assignment of a protected field",
+                     "Writing a server-managed field (balance) must be refused.",
+                     Expectation.REJECT, invalid_balance_write, valid=False),
+        ]
+
+
 ALL_RULES = [
     BR001_AccountOwnership,
     BR002_SufficientBalance,
@@ -695,4 +788,5 @@ ALL_RULES = [
     BR005_AuthBeforeExecution,
     BR006_InstrumentOwnership,
     BR007_ValueAndState,
+    BR008_ObjectPropertyLevel,
 ]

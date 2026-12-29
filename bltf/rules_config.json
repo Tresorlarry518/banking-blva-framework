@@ -1,0 +1,14 @@
+{
+  "_comment": "Business Rules Engine configuration. Edit values to change policy; the engine adapts with no code change. Amounts are in the 'currency' unit below.",
+  "currency": "FCFA",
+  "race_threads": 12,
+  "rules": {
+    "BR-001": { "enabled": true },
+    "BR-002": { "enabled": true, "funded_balance": 1000 },
+    "BR-003": { "enabled": true, "transfer_limit": 500000, "fund_via_loan": true },
+    "BR-004": { "enabled": true, "dedup_window_s": 60 },
+    "BR-005": { "enabled": true },
+    "BR-006": { "enabled": true },
+    "BR-007": { "enabled": true }
+  }
+}

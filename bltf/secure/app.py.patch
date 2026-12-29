@@ -1,0 +1,287 @@
+--- vuln-bank/app.py	2026-12-29 16:56:23.458132444 +0000
++++ vuln-bank-secure/app.py	2026-12-29 17:02:10.572419206 +0000
+@@ -523,99 +523,89 @@
+ 
+ # Check balance endpoint
+ @app.route('/check_balance/<account_number>')
+-def check_balance(account_number):
+-    # Broken Object Level Authorization (BOLA) vulnerability
+-    # No authentication check, anyone can check any account balance
++@token_required
++def check_balance(current_user, account_number):
++    # FIX: require authentication and enforce object-level ownership (CWE-306, CWE-639)
+     try:
+-        # Vulnerability: SQL Injection possible
++        owner = execute_query(
++            "SELECT account_number FROM users WHERE id = %s",
++            (current_user['user_id'],)
++        )
++        if not owner or owner[0][0] != account_number:
++            return jsonify({'status': 'error', 'message': 'Forbidden'}), 403
+         user = execute_query(
+-            f"SELECT username, balance FROM users WHERE account_number='{account_number}'"
++            "SELECT username, balance FROM users WHERE account_number = %s",
++            (account_number,)
+         )
+-        
+         if user:
+-            # Vulnerability: Information disclosure
+             return jsonify({
+                 'status': 'success',
+                 'username': user[0][0],
+                 'balance': float(user[0][1]),
+                 'account_number': account_number
+             })
+-        return jsonify({
+-            'status': 'error',
+-            'message': 'Account not found'
+-        }), 404
++        return jsonify({'status': 'error', 'message': 'Account not found'}), 404
+     except Exception as e:
+-        return jsonify({
+-            'status': 'error',
+-            'message': str(e)
+-        }), 500
++        return jsonify({'status': 'error', 'message': str(e)}), 500
+ 
+-# Transfer endpoint
+ @app.route('/transfer', methods=['POST'])
+ @token_required
+ def transfer(current_user):
+     try:
+-        data = request.get_json()
+-        # Vulnerability: No input validation on amount
+-        # Vulnerability: Negative amounts allowed
+-        amount = float(data.get('amount'))
++        data = request.get_json() or {}
++        try:
++            amount = float(data.get('amount'))
++        except (TypeError, ValueError):
++            return jsonify({'status': 'error', 'message': 'Invalid amount'}), 400
++        # FIX: reject non-positive amounts (CWE-840, CWE-20)
++        if amount <= 0:
++            return jsonify({'status': 'error', 'message': 'Amount must be greater than zero'}), 400
+         to_account = data.get('to_account')
+-        
+-        # Get sender's account number
+-        # Race condition vulnerability in checking balance
+-        sender_data = execute_query(
++        description = data.get('description', 'Transfer')
++        sender_rows = execute_query(
+             "SELECT account_number, balance FROM users WHERE id = %s",
+             (current_user['user_id'],)
+-        )[0]
+-        
+-        from_account = sender_data[0]
+-        balance = float(sender_data[1])
+-        
+-        if balance >= abs(amount):  # Check against absolute value of amount
+-            try:
+-                # Vulnerability: Negative transfers possible
+-                # Vulnerability: No transaction atomicity
+-                queries = [
+-                    (
+-                        "UPDATE users SET balance = balance - %s WHERE id = %s",
+-                        (amount, current_user['user_id'])
+-                    ),
+-                    (
+-                        "UPDATE users SET balance = balance + %s WHERE account_number = %s",
+-                        (amount, to_account)
+-                    ),
+-                    (
+-                        """INSERT INTO transactions 
+-                           (from_account, to_account, amount, transaction_type, description)
+-                           VALUES (%s, %s, %s, %s, %s)""",
+-                        (from_account, to_account, amount, 'transfer', 
+-                         data.get('description', 'Transfer'))
+-                    )
+-                ]
+-                execute_transaction(queries)
+-                
+-                return jsonify({
+-                    'status': 'success',
+-                    'message': 'Transfer Completed',
+-                    'new_balance': balance - amount
+-                })
+-                
+-            except Exception as e:
+-                return jsonify({
+-                    'status': 'error',
+-                    'message': str(e)
+-                }), 500
+-        else:
+-            return jsonify({
+-                'status': 'error',
+-                'message': 'Insufficient funds'
+-            }), 400
+-            
++        )
++        if not sender_rows:
++            return jsonify({'status': 'error', 'message': 'Sender not found'}), 404
++        from_account = sender_rows[0][0]
++        # FIX: verify the recipient exists before moving money (CWE-840)
++        recipient = execute_query(
++            "SELECT id FROM users WHERE account_number = %s", (to_account,)
++        )
++        if not recipient:
++            return jsonify({'status': 'error', 'message': 'Recipient account not found'}), 404
++        if to_account == from_account:
++            return jsonify({'status': 'error', 'message': 'Cannot transfer to the same account'}), 400
++        # FIX: idempotency / replay guard (CWE-799, CWE-841)
++        dup = execute_query(
++            """SELECT 1 FROM transactions
++               WHERE from_account = %s AND to_account = %s AND amount = %s
++                 AND transaction_type = 'transfer'
++                 AND timestamp > (CURRENT_TIMESTAMP - INTERVAL '60 seconds')
++               LIMIT 1""",
++            (from_account, to_account, amount)
++        )
++        if dup:
++            return jsonify({'status': 'error', 'message': 'Duplicate transfer detected'}), 409
++        # FIX: atomic, row-locked conditional debit prevents TOCTOU overdraft (CWE-362, CWE-367)
++        debited = execute_query(
++            "UPDATE users SET balance = balance - %s WHERE id = %s AND balance >= %s RETURNING balance",
++            (amount, current_user['user_id'], amount)
++        )
++        if not debited:
++            return jsonify({'status': 'error', 'message': 'Insufficient funds'}), 400
++        new_balance = float(debited[0][0])
++        execute_transaction([
++            ("UPDATE users SET balance = balance + %s WHERE account_number = %s",
++             (amount, to_account)),
++            ("""INSERT INTO transactions (from_account, to_account, amount, transaction_type, description)
++                VALUES (%s, %s, %s, %s, %s)""",
++             (from_account, to_account, amount, 'transfer', description)),
++        ])
++        return jsonify({'status': 'success', 'message': 'Transfer Completed', 'new_balance': new_balance})
+     except Exception as e:
+-        return jsonify({
+-            'status': 'error',
+-            'message': str(e)
+-        }), 500
++        return jsonify({'status': 'error', 'message': 'Transfer failed'}), 500
+ 
+ # Get transaction history endpoint
+ @app.route('/transactions/<account_number>')
+@@ -1044,18 +1034,17 @@
+                     'message': 'Loan amount must be greater than zero'
+                 }), 400
+ 
+-            # Vulnerability: No transaction atomicity
+-            queries = [
+-                (
+-                    "UPDATE loans SET status='approved' WHERE id = %s",
+-                    (loan_id,)
+-                ),
+-                (
+-                    "UPDATE users SET balance = balance + %s WHERE id = %s",
+-                    (loan_amount, loan[1])
+-                )
+-            ]
+-            execute_transaction(queries)
++            # FIX: only approve+credit when still pending; conditional UPDATE is atomic (CWE-841, CWE-362)
++            updated = execute_query(
++                "UPDATE loans SET status='approved' WHERE id = %s AND status='pending' RETURNING id",
++                (loan_id,)
++            )
++            if not updated:
++                return jsonify({'status': 'error', 'message': 'Loan is not pending (already processed)'}), 409
++            execute_query(
++                "UPDATE users SET balance = balance + %s WHERE id = %s",
++                (loan_amount, loan[1]), fetch=False
++            )
+             
+             return jsonify({
+                 'status': 'success',
+@@ -1804,7 +1793,7 @@
+         query = f"""
+             UPDATE virtual_cards 
+             SET is_frozen = NOT is_frozen 
+-            WHERE id = {card_id}
++            WHERE id = {card_id} AND user_id = {current_user['user_id']}
+             RETURNING is_frozen
+         """
+         
+@@ -1879,23 +1868,26 @@
+         # Iterate through all fields sent in request
+         # Vulnerability: No whitelist of allowed fields
+         # This allows updating any column including balance
++        # FIX: whitelist only client-updatable fields (CWE-915)
++        allowed_fields = {'card_limit'}
+         for key, value in data.items():
+-            # Convert value to float if it's numeric
++            if key not in allowed_fields:
++                continue
+             try:
+                 value = float(value)
+             except (ValueError, TypeError):
+                 value = str(value)
+-            
+-            # Vulnerability: Direct field name injection
+             update_fields.append(f"{key} = %s")
+             update_values.append(value)
+-            updated_fields_list.append(key)  # Add to list instead of dict_keys
++            updated_fields_list.append(key)
++        if not update_fields:
++            return jsonify({'status': 'error', 'message': 'No updatable fields provided'}), 400
+             
+         # Vulnerability: BOLA - no verification if card belongs to user
+         query = f"""
+             UPDATE virtual_cards 
+             SET {', '.join(update_fields)}
+-            WHERE id = {card_id}
++            WHERE id = {card_id} AND user_id = {current_user['user_id']}
+             RETURNING id, card_limit, current_balance, is_frozen, is_active, card_type, currency
+         """
+         
+@@ -1966,10 +1958,9 @@
+             'exchange_rate': CARD_CURRENCY_RATES[card_currency]['rate']
+         }
+ 
+-        # Vulnerability: Mass assignment allows client input to override
+-        # internal funding fields such as the exchange rate.
+-        for key, value in data.items():
+-            funding_context[key] = value
++        # FIX: ignore client-supplied internal fields such as exchange_rate (CWE-915);
++        # only the amount is taken from the client, the rate stays server-controlled.
++        funding_context['amount'] = data.get('amount', 0)
+ 
+         usd_amount = float(funding_context.get('amount', 0))
+         exchange_rate = float(funding_context.get('exchange_rate'))
+@@ -2128,6 +2119,9 @@
+         # Get required fields
+         biller_id = data.get('biller_id')
+         amount = float(data.get('amount'))
++        # FIX: reject non-positive bill amounts (CWE-840, CWE-20)
++        if amount <= 0:
++            return jsonify({'status': 'error', 'message': 'Amount must be greater than zero'}), 400
+         payment_method = data.get('payment_method')
+         card_id = data.get('card_id') if payment_method == 'virtual_card' else None
+ 
+@@ -2170,12 +2164,14 @@
+         if payment_method == 'virtual_card' and card_id:
+             # Vulnerability: BOLA - no verification if card belongs to user
+             # Vulnerability: SQL injection possible
+-            card_query = f"""
+-                SELECT current_balance, card_limit, is_frozen 
+-                FROM virtual_cards 
+-                WHERE id = {card_id}
+-            """
+-            card = execute_query(card_query)[0]
++            # FIX: verify the card belongs to the paying user (CWE-639)
++            card_rows = execute_query(
++                "SELECT current_balance, card_limit, is_frozen FROM virtual_cards WHERE id = %s AND user_id = %s",
++                (card_id, current_user['user_id'])
++            )
++            if not card_rows:
++                return jsonify({'status': 'error', 'message': 'Card not found'}), 404
++            card = card_rows[0]
+             
+             if card[2]:  # is_frozen
+                 return jsonify({
+@@ -2549,4 +2545,4 @@
+ if __name__ == '__main__':
+     init_db()
+     # Vulnerability: Debug mode enabled in production
+-    app.run(host='0.0.0.0', port=5000, debug=True)
++    app.run(host='0.0.0.0', port=int(os.getenv('APP_PORT', '5000')), debug=False)

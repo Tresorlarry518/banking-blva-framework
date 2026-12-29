@@ -1,0 +1,135 @@
+{
+  "before_vulnerable": 15,
+  "after_vulnerable": 0,
+  "fixed": 15,
+  "rows": [
+    {
+      "test_id": "T-AUTHZ-001",
+      "title": "Any account balance readable without authentication (BOLA)",
+      "severity": "HIGH",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-AUTHZ-002",
+      "title": "Freeze/unfreeze another customer's card (BOLA)",
+      "severity": "HIGH",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-BILL-001",
+      "title": "Negative bill payment credits the payer",
+      "severity": "CRITICAL",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-BILL-002",
+      "title": "Pay a bill using another customer's virtual card (BOLA)",
+      "severity": "HIGH",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-CARD-001",
+      "title": "Set virtual-card balance directly via mass assignment",
+      "severity": "CRITICAL",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-CARD-002",
+      "title": "Override the FX rate when funding a card (mass assignment)",
+      "severity": "CRITICAL",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-LOAN-001",
+      "title": "Same loan approved repeatedly inflates balance (workflow/race)",
+      "severity": "CRITICAL",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-LOAN-002",
+      "title": "Loan input validation (negative / zero amount)",
+      "severity": "INFO",
+      "before": "NOT_VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Control (unchanged)"
+    },
+    {
+      "test_id": "T-MERCH-001",
+      "title": "Negative charge amount credits the card",
+      "severity": "CRITICAL",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-MERCH-002",
+      "title": "Duplicate charge (no idempotency / replay protection)",
+      "severity": "MEDIUM",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-MERCH-003",
+      "title": "Insufficient-balance bypass: overspend a card via concurrent charges",
+      "severity": "HIGH",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-TRANSFER-001",
+      "title": "Negative transfer amount reverses the money flow",
+      "severity": "CRITICAL",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-TRANSFER-002",
+      "title": "Zero-value transfer accepted",
+      "severity": "INFO",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-TRANSFER-003",
+      "title": "Overdraft via concurrent transfers (TOCTOU race)",
+      "severity": "HIGH",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-TRANSFER-004",
+      "title": "Transfer to a non-existent account destroys funds",
+      "severity": "MEDIUM",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    },
+    {
+      "test_id": "T-TRANSFER-005",
+      "title": "Double-spend: an identical transfer can be replayed",
+      "severity": "MEDIUM",
+      "before": "VULNERABLE",
+      "after": "NOT_VULNERABLE",
+      "outcome": "Fixed"
+    }
+  ]
+}

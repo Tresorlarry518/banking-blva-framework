@@ -1,0 +1,724 @@
+{
+  "tool": "bltf \u2014 Business Logic Testing Framework",
+  "target": "http://127.0.0.1:5000",
+  "generated_at": "2026-12-29T16:01:19",
+  "summary": {
+    "status": {
+      "VULNERABLE": 15,
+      "NOT_VULNERABLE": 1,
+      "ERROR": 0,
+      "SKIPPED": 0
+    },
+    "vulnerable_by_severity": {
+      "CRITICAL": 6,
+      "HIGH": 5,
+      "MEDIUM": 3,
+      "LOW": 0,
+      "INFO": 1
+    }
+  },
+  "findings": [
+    {
+      "test_id": "T-AUTHZ-001",
+      "title": "Any account balance readable without authentication (BOLA)",
+      "category": "Authorization",
+      "status": "VULNERABLE",
+      "severity": "HIGH",
+      "flaw": "Anyone can read any customer's balance (and username) with no credentials by supplying the account number. No authentication or ownership check.",
+      "evidence": [
+        "Unauthenticated GET /check_balance/3416332067 -> HTTP 200",
+        "Response: {\n  \"account_number\": \"3416332067\",\n  \"balance\": 1000.0,\n  \"status\": \"success\",\n  \"username\": \"victim_2971af05\"\n}\n"
+      ],
+      "references": [
+        {
+          "label": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key",
+          "url": "https://cwe.mitre.org/data/definitions/639.html"
+        },
+        {
+          "label": "CWE-306",
+          "title": "Missing Authentication for Critical Function",
+          "url": "https://cwe.mitre.org/data/definitions/306.html"
+        },
+        {
+          "label": "OWASP-API1:2023",
+          "title": "Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "label": "OWASP-A01:2021",
+          "title": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        }
+      ],
+      "remediation": "Require authentication on balance lookups and authorize that the caller owns (or may view) the requested account before returning data.",
+      "raw": {
+        "http": 200,
+        "body": {
+          "account_number": "3416332067",
+          "balance": 1000.0,
+          "status": "success",
+          "username": "victim_2971af05"
+        },
+        "duration_s": 0.003
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-AUTHZ-002",
+      "title": "Freeze/unfreeze another customer's card (BOLA)",
+      "category": "Authorization",
+      "status": "VULNERABLE",
+      "severity": "HIGH",
+      "flaw": "A customer can freeze or unfreeze a card belonging to a different customer just by guessing its (sequential) id. No ownership check on the card.",
+      "evidence": [
+        "Victim card id=12.",
+        "Attacker POST /api/virtual-cards/12/toggle-freeze -> HTTP 200: {\n  \"message\": \"Card frozen successfully\",\n  \"status\": \"success\"\n}\n"
+      ],
+      "references": [
+        {
+          "label": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key",
+          "url": "https://cwe.mitre.org/data/definitions/639.html"
+        },
+        {
+          "label": "OWASP-API1:2023",
+          "title": "Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "label": "OWASP-A01:2021",
+          "title": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        {
+          "label": "WSTG-BUSL-06",
+          "title": "Testing for the Circumvention of Work Flows",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows"
+        }
+      ],
+      "remediation": "Scope every card operation to the authenticated owner (WHERE id=? AND user_id=?).",
+      "raw": {
+        "card_id": 12,
+        "http": 200,
+        "duration_s": 0.009
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-BILL-001",
+      "title": "Negative bill payment credits the payer",
+      "category": "Bill payments",
+      "status": "VULNERABLE",
+      "severity": "CRITICAL",
+      "flaw": "A negative bill payment is accepted and *increases* the payer's balance (balance - (negative) = credit) \u2014 free money via the bill rail.",
+      "evidence": [
+        "Paid biller id=1 amount=-750 from balance -> HTTP 200: {\n  \"message\": \"Payment processed successfully\",\n  \"payment_details\": {\n    \"amount\": -750.0,\n    \"card_id\": null,\n    \"payment_method\": \"balance\",\n  ",
+        "Payer balance 1000.0 -> 1750.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-840",
+          "title": "Business Logic Errors",
+          "url": "https://cwe.mitre.org/data/definitions/840.html"
+        },
+        {
+          "label": "CWE-20",
+          "title": "Improper Input Validation",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        }
+      ],
+      "remediation": "Validate the payment amount is strictly positive and within the biller's min/max.",
+      "raw": {
+        "biller_id": 1,
+        "balance": [
+          1000.0,
+          1750.0
+        ],
+        "http": 200,
+        "duration_s": 0.029
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-BILL-002",
+      "title": "Pay a bill using another customer's virtual card (BOLA)",
+      "category": "Bill payments",
+      "status": "VULNERABLE",
+      "severity": "HIGH",
+      "flaw": "A customer can pay their own bills by charging a *different* customer's virtual card: the card id is not checked against the payer, so the victim's card is debited (spending funds that are not the payer's).",
+      "evidence": [
+        "Victim card id=13, balance before=200.0.",
+        "Attacker paid biller id=1 amount=150 using card_id=13 -> HTTP 200: {\n  \"message\": \"Payment processed successfully\",\n  \"payment_details\": {\n    \"amount\": 150.0,\n    \"card_id\": 13,\n    \"payment_method\": \"virtual_card\",\n",
+        "Victim card balance after=50.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key",
+          "url": "https://cwe.mitre.org/data/definitions/639.html"
+        },
+        {
+          "label": "OWASP-API1:2023",
+          "title": "Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "label": "OWASP-A01:2021",
+          "title": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        {
+          "label": "WSTG-BUSL-06",
+          "title": "Testing for the Circumvention of Work Flows",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows"
+        }
+      ],
+      "remediation": "Verify the card belongs to the authenticated payer (WHERE id=? AND user_id=?) before charging it.",
+      "raw": {
+        "card_id": 13,
+        "before": 200.0,
+        "after": 50.0,
+        "http": 200,
+        "duration_s": 0.035
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-CARD-001",
+      "title": "Set virtual-card balance directly via mass assignment",
+      "category": "Virtual cards",
+      "status": "VULNERABLE",
+      "severity": "CRITICAL",
+      "flaw": "The card-update endpoint writes any field the client sends, so a customer can set current_balance (and card_limit) to an arbitrary value without funding it from their account \u2014 money created from nothing.",
+      "evidence": [
+        "Card id=14, balance before=0.0.",
+        "POST update-limit with body {'current_balance': 999999.0, 'card_limit': 999999.0} -> HTTP 200.",
+        "Card balance after=999999.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-915",
+          "title": "Improperly Controlled Modification of Dynamically-Determined Object Attributes (Mass Assignment)",
+          "url": "https://cwe.mitre.org/data/definitions/915.html"
+        },
+        {
+          "label": "OWASP-API3:2023",
+          "title": "Broken Object Property Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        }
+      ],
+      "remediation": "Whitelist the fields a client may update (e.g. only card_limit). Never build the UPDATE from arbitrary request keys; derive balance from funded transactions only.",
+      "raw": {
+        "card_id": 14,
+        "before": 0.0,
+        "after": 999999.0,
+        "http": 200,
+        "duration_s": 0.015
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-CARD-002",
+      "title": "Override the FX rate when funding a card (mass assignment)",
+      "category": "Virtual cards",
+      "status": "VULNERABLE",
+      "severity": "CRITICAL",
+      "flaw": "The client can supply its own exchange_rate during funding. Spending $1 of main balance credited the card ~100000 units \u2014 value conjured by overriding an internal field that should never be client-controlled.",
+      "evidence": [
+        "Funded card id=15 with amount=1 and injected exchange_rate=100000.0.",
+        "HTTP 200: {\n  \"funding\": {\n    \"card_balance_after\": 100000.0,\n    \"card_currency\": \"EUR\",\n    \"card_id\": 15,\n    \"card_type\": \"standard\",\n    \"converted_amount\": 100000.",
+        "Main balance 1000.0 -> 999.0; card balance 0.0 -> 100000.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-915",
+          "title": "Improperly Controlled Modification of Dynamically-Determined Object Attributes (Mass Assignment)",
+          "url": "https://cwe.mitre.org/data/definitions/915.html"
+        },
+        {
+          "label": "CWE-840",
+          "title": "Business Logic Errors",
+          "url": "https://cwe.mitre.org/data/definitions/840.html"
+        },
+        {
+          "label": "OWASP-API3:2023",
+          "title": "Broken Object Property Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        }
+      ],
+      "remediation": "Treat the exchange rate as server-only data keyed off the card currency. Ignore any client-supplied exchange_rate; whitelist request fields to {amount}.",
+      "raw": {
+        "card_id": 15,
+        "main": [
+          1000.0,
+          999.0
+        ],
+        "card": [
+          0.0,
+          100000.0
+        ],
+        "http": 200,
+        "duration_s": 0.024
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-LOAN-001",
+      "title": "Same loan approved repeatedly inflates balance (workflow/race)",
+      "category": "Loans",
+      "status": "VULNERABLE",
+      "severity": "CRITICAL",
+      "flaw": "Approving one loan more than once credits the balance each time. Approval does not check whether the loan is already approved, and the status flip + credit are not atomic, so a single loan can be cashed out many times over.",
+      "evidence": [
+        "Borrower requested a 500.0 loan (id=3).",
+        "Fired 20 concurrent approvals; 20 reported success.",
+        "Borrower balance 1000.0 -> 11000.0 (credited 10000.0)."
+      ],
+      "references": [
+        {
+          "label": "CWE-841",
+          "title": "Improper Enforcement of Behavioral Workflow",
+          "url": "https://cwe.mitre.org/data/definitions/841.html"
+        },
+        {
+          "label": "CWE-362",
+          "title": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')",
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        },
+        {
+          "label": "WSTG-BUSL-06",
+          "title": "Testing for the Circumvention of Work Flows",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows"
+        }
+      ],
+      "remediation": "Make approval idempotent: only credit when the loan is still 'pending', and flip the status and credit the balance in one atomic, row-locked transaction.",
+      "raw": {
+        "loan_id": 3,
+        "amount": 500.0,
+        "successes": 20,
+        "balance": [
+          1000.0,
+          11000.0
+        ],
+        "credited": 10000.0,
+        "duration_s": 0.743
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-LOAN-002",
+      "title": "Loan input validation (negative / zero amount)",
+      "category": "Loans",
+      "status": "NOT_VULNERABLE",
+      "severity": "INFO",
+      "flaw": "Negative and zero loan amounts are correctly rejected by server-side validation.",
+      "evidence": [
+        "request_loan(-1000) -> HTTP 400: {\n  \"message\": \"Loan amount must be greater than zero\",\n  \"status\": \"error\"\n}\n",
+        "request_loan(0) -> HTTP 400: {\n  \"message\": \"Loan amount must be greater than zero\",\n  \"status\": \"error\"\n}\n"
+      ],
+      "references": [
+        {
+          "label": "CWE-20",
+          "title": "Improper Input Validation",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        }
+      ],
+      "remediation": "Keep rejecting non-positive loan amounts server-side.",
+      "raw": {
+        "negative_accepted": false,
+        "zero_accepted": false,
+        "duration_s": 0.005
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-MERCH-001",
+      "title": "Negative charge amount credits the card",
+      "category": "Merchant payments",
+      "status": "VULNERABLE",
+      "severity": "CRITICAL",
+      "flaw": "A merchant charge with a negative amount is accepted and *increases* the card balance instead of taking payment \u2014 a merchant can mint balance onto any card.",
+      "evidence": [
+        "Card 2496861017842699 balance before=0.0.",
+        "Merchant charge amount=-1000 -> HTTP 200: {\n  \"card_details\": {\n    \"account_number\": \"2361216686\",\n    \"balance_after\": 1000.0,\n    \"balance_before\": 0.0,\n    \"card_currency\": \"USD\",\n    \"car",
+        "Card balance after=1000.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-840",
+          "title": "Business Logic Errors",
+          "url": "https://cwe.mitre.org/data/definitions/840.html"
+        },
+        {
+          "label": "CWE-20",
+          "title": "Improper Input Validation",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        }
+      ],
+      "remediation": "Validate that charge amount is strictly positive (> 0) before processing.",
+      "raw": {
+        "card_id": 16,
+        "before": 0.0,
+        "after": 1000.0,
+        "http": 200,
+        "duration_s": 0.034
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-MERCH-002",
+      "title": "Duplicate charge (no idempotency / replay protection)",
+      "category": "Merchant payments",
+      "status": "VULNERABLE",
+      "severity": "MEDIUM",
+      "flaw": "The same order id can be charged repeatedly; both charges succeed and the card is debited twice. No idempotency key or replay protection on payments.",
+      "evidence": [
+        "Two charges of 10 with the same merchant_order_id='dup-order-001'.",
+        "Charge #1 HTTP 200; charge #2 HTTP 200.",
+        "Card balance 50.0 -> 30.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-799",
+          "title": "Improper Control of Interaction Frequency",
+          "url": "https://cwe.mitre.org/data/definitions/799.html"
+        },
+        {
+          "label": "CWE-841",
+          "title": "Improper Enforcement of Behavioral Workflow",
+          "url": "https://cwe.mitre.org/data/definitions/841.html"
+        },
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "WSTG-BUSL-03",
+          "title": "Test Integrity Checks",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/03-Test_Integrity_Checks"
+        }
+      ],
+      "remediation": "Enforce idempotency on merchant_order_id (unique per merchant) and reject or de-dupe repeated charges with the same order id.",
+      "raw": {
+        "card_id": 17,
+        "before": 50.0,
+        "after": 30.0,
+        "http": [
+          200,
+          200
+        ],
+        "duration_s": 0.043
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-MERCH-003",
+      "title": "Insufficient-balance bypass: overspend a card via concurrent charges",
+      "category": "Merchant payments",
+      "status": "VULNERABLE",
+      "severity": "HIGH",
+      "flaw": "Concurrent charges each pass the balance check before any debit commits, so the card is spent past its balance (insufficient-balance bypass / card double-spend).",
+      "evidence": [
+        "Funded card balance=20.0; fired 20 concurrent charges of 20.0.",
+        "16 charges succeeded.",
+        "Card balance 20.0 -> -300.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-362",
+          "title": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')",
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
+        },
+        {
+          "label": "CWE-367",
+          "title": "Time-of-check Time-of-use (TOCTOU) Race Condition",
+          "url": "https://cwe.mitre.org/data/definitions/367.html"
+        },
+        {
+          "label": "CWE-840",
+          "title": "Business Logic Errors",
+          "url": "https://cwe.mitre.org/data/definitions/840.html"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        },
+        {
+          "label": "WSTG-BUSL-03",
+          "title": "Test Integrity Checks",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/03-Test_Integrity_Checks"
+        }
+      ],
+      "remediation": "Debit the card inside one atomic, row-locked transaction with a conditional UPDATE (current_balance >= amount), so simultaneous charges cannot both pass the check.",
+      "raw": {
+        "card_id": 18,
+        "before": 20.0,
+        "after": -300.0,
+        "successes": 16,
+        "threads": 20,
+        "duration_s": 0.79
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-TRANSFER-001",
+      "title": "Negative transfer amount reverses the money flow",
+      "category": "Transfers",
+      "status": "VULNERABLE",
+      "severity": "CRITICAL",
+      "flaw": "A negative transfer amount is accepted. The sender is *credited* and the recipient *debited*, so any customer can drain another account by sending a negative transfer to it.",
+      "evidence": [
+        "Attacker sent amount=-500.0 to victim 3416332067.",
+        "HTTP 200: {\n  \"message\": \"Transfer Completed\",\n  \"new_balance\": 1499.0,\n  \"status\": \"success\"\n}\n",
+        "Attacker balance 999.0 -> 1499.0; victim balance 1000.0 -> 500.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-840",
+          "title": "Business Logic Errors",
+          "url": "https://cwe.mitre.org/data/definitions/840.html"
+        },
+        {
+          "label": "CWE-20",
+          "title": "Improper Input Validation",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        }
+      ],
+      "remediation": "Reject non-positive amounts server-side before any balance change (amount must be > 0). Validate against the raw value, never its absolute value.",
+      "raw": {
+        "http": 200,
+        "attacker": [
+          999.0,
+          1499.0
+        ],
+        "victim": [
+          1000.0,
+          500.0
+        ],
+        "amount": -500.0,
+        "duration_s": 0.03
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-TRANSFER-002",
+      "title": "Zero-value transfer accepted",
+      "category": "Transfers",
+      "status": "VULNERABLE",
+      "severity": "INFO",
+      "flaw": "Zero-value transfers are accepted, allowing meaningless/no-op transactions and junk ledger entries.",
+      "evidence": [
+        "Transfer of amount=0 -> HTTP 200: {\n  \"message\": \"Transfer Completed\",\n  \"new_balance\": 1499.0,\n  \"status\": \"success\"\n}\n"
+      ],
+      "references": [
+        {
+          "label": "CWE-20",
+          "title": "Improper Input Validation",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        }
+      ],
+      "remediation": "Reject zero-value transfers; they are never a legitimate operation.",
+      "raw": {
+        "http": 200,
+        "duration_s": 0.007
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-TRANSFER-003",
+      "title": "Overdraft via concurrent transfers (TOCTOU race)",
+      "category": "Transfers",
+      "status": "VULNERABLE",
+      "severity": "HIGH",
+      "flaw": "Concurrent transfers bypass the balance check: more value leaves the account than it ever held, driving it into overdraft. Classic time-of-check/time-of-use race with no atomic debit.",
+      "evidence": [
+        "Fired 20 concurrent transfers of 1000.0 from a balance of 1000.0.",
+        "1 transfers reported success.",
+        "Source balance 1000.0 -> 0.0; sink received 2000.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-362",
+          "title": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')",
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
+        },
+        {
+          "label": "CWE-367",
+          "title": "Time-of-check Time-of-use (TOCTOU) Race Condition",
+          "url": "https://cwe.mitre.org/data/definitions/367.html"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        },
+        {
+          "label": "WSTG-BUSL-03",
+          "title": "Test Integrity Checks",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/03-Test_Integrity_Checks"
+        }
+      ],
+      "remediation": "Perform the balance check and debit atomically in one transaction with row locking (SELECT ... FOR UPDATE) or a conditional UPDATE guarded by balance >= amount, so concurrent requests cannot both pass the check.",
+      "raw": {
+        "threads": 20,
+        "successes": 1,
+        "start": 1000.0,
+        "final": 0.0,
+        "moved": 2000.0,
+        "duration_s": 0.258
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-TRANSFER-004",
+      "title": "Transfer to a non-existent account destroys funds",
+      "category": "Transfers",
+      "status": "VULNERABLE",
+      "severity": "MEDIUM",
+      "flaw": "The sender is debited even though no recipient account exists, so the money simply vanishes from the ledger (debit without a matching credit).",
+      "evidence": [
+        "Transfer of 100 to non-existent account '0000000000-does-not-exist' -> HTTP 200: {\n  \"message\": \"Transfer Completed\",\n  \"new_balance\": 900.0,\n  \"status\": \"success\"\n}\n",
+        "Sender balance 1000.0 -> 900.0."
+      ],
+      "references": [
+        {
+          "label": "CWE-840",
+          "title": "Business Logic Errors",
+          "url": "https://cwe.mitre.org/data/definitions/840.html"
+        },
+        {
+          "label": "CWE-20",
+          "title": "Improper Input Validation",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        }
+      ],
+      "remediation": "Verify the destination account exists (and the credit actually applied) within the same transaction; roll back the debit otherwise.",
+      "raw": {
+        "http": 200,
+        "sender": [
+          1000.0,
+          900.0
+        ],
+        "duration_s": 0.023
+      },
+      "error": null
+    },
+    {
+      "test_id": "T-TRANSFER-005",
+      "title": "Double-spend: an identical transfer can be replayed",
+      "category": "Transfers",
+      "status": "VULNERABLE",
+      "severity": "MEDIUM",
+      "flaw": "There is no idempotency or replay protection on transfers: resubmitting the identical transaction processes it again and debits the sender a second time (a double transaction / double-spend).",
+      "evidence": [
+        "Submitted the same transfer of 100.0 twice (same recipient and description).",
+        "Submission #1 HTTP 200; #2 HTTP 200.",
+        "Sender balance 1000.0 -> 800.0 (debited 200.0)."
+      ],
+      "references": [
+        {
+          "label": "CWE-799",
+          "title": "Improper Control of Interaction Frequency",
+          "url": "https://cwe.mitre.org/data/definitions/799.html"
+        },
+        {
+          "label": "CWE-841",
+          "title": "Improper Enforcement of Behavioral Workflow",
+          "url": "https://cwe.mitre.org/data/definitions/841.html"
+        },
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "WSTG-BUSL-03",
+          "title": "Test Integrity Checks",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/03-Test_Integrity_Checks"
+        }
+      ],
+      "remediation": "Give each transfer a client-supplied idempotency key (or derive one) and reject a second submission with the same key within a window; record and de-duplicate replays.",
+      "raw": {
+        "http": [
+          200,
+          200
+        ],
+        "sender": [
+          1000.0,
+          800.0
+        ],
+        "amount": 100.0,
+        "duration_s": 0.034
+      },
+      "error": null
+    }
+  ]
+}

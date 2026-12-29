@@ -1,0 +1,53 @@
+--- vuln-bank/merchant_payments.py	2026-12-29 16:56:23.459296850 +0000
++++ vuln-bank-secure/merchant_payments.py	2026-12-29 17:02:27.785016350 +0000
+@@ -312,7 +312,10 @@
+             card_currency = card[8]
+ 
+             failure_reason = None
+-            if str(stored_cvv) != str(cvv):
++            # FIX: reject non-positive charge amounts (CWE-840, CWE-20)
++            if amount <= 0:
++                failure_reason = 'invalid_amount'
++            elif str(stored_cvv) != str(cvv):
+                 failure_reason = 'invalid_cvv'
+             elif str(stored_expiry) != str(expiry_date):
+                 failure_reason = 'invalid_expiry_date'
+@@ -345,18 +348,33 @@
+                     }
+                 }), 400
+ 
++            # FIX: idempotency - reject a repeated merchant_order_id (CWE-799)
++            if merchant_order_id:
++                existing = execute_query(
++                    "SELECT id FROM merchant_payments WHERE merchant_id = %s AND merchant_order_id = %s AND status = 'completed' LIMIT 1",
++                    (current_merchant['id'], merchant_order_id)
++                )
++                if existing:
++                    return jsonify({'status': 'error', 'message': 'Duplicate merchant_order_id', 'failure_reason': 'duplicate_order'}), 409
++
+             authorization_code = generate_authorization_code()
+ 
+-            # Vulnerability: No idempotency, replay protection, amount limits, or transaction locking
+-            execute_query(
++            # FIX: atomic, row-locked conditional debit prevents overspend via concurrent charges (CWE-362, CWE-367)
++            debited = execute_query(
+                 """
+                 UPDATE virtual_cards
+                 SET current_balance = current_balance - %s, last_used_at = CURRENT_TIMESTAMP
+-                WHERE id = %s
++                WHERE id = %s AND current_balance >= %s
++                RETURNING current_balance
+                 """,
+-                (amount, card_id),
+-                fetch=False
++                (amount, card_id, amount)
+             )
++            if not debited:
++                payment_id = record_merchant_payment(
++                    current_merchant['id'], card_id, amount, currency, 'failed',
++                    merchant_order_id, None, 'insufficient_card_balance'
++                )
++                return jsonify({'status': 'error', 'message': 'Payment declined', 'failure_reason': 'insufficient_card_balance'}), 400
+ 
+             execute_query(
+                 """

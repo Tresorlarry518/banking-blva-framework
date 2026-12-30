@@ -78,6 +78,12 @@ class AssessRequest(BaseModel):
         None, description="Run only these rule ids.", examples=[["BR-003", "BR-007"]])
     allow_external: bool = Field(
         False, description="Permit a non-local target (authorised use only).")
+    trials: int = Field(
+        1, ge=1, le=50,
+        description="Repeat each rule N times with fresh accounts and new "
+                    "transactions (1-50). Each rule then reports 'violated in "
+                    "N of N trials' for stronger, reproducible evidence.",
+        examples=[10])
     config: Optional[ConfigModel] = Field(
         None, description="Override the active configuration for this run only.")
 
@@ -105,6 +111,10 @@ class RuleResultOut(BaseModel):
     mapped_test_cases: List[str] = []
     references: List[Dict[str, str]] = []
     duration_s: float = 0.0
+    trials: int = 1
+    trials_violated: int = 0
+    trials_enforced: int = 0
+    trials_inconclusive: int = 0
     scenarios: List[ScenarioOut] = []
 
 
@@ -112,6 +122,7 @@ class AssessResponse(BaseModel):
     target: str
     state_oracle: str
     started_at: str
+    trials: int = 1
     summary: Dict[str, int]
     rules: List[RuleResultOut]
 
@@ -276,7 +287,7 @@ def create_app() -> FastAPI:
                               source_path="(per-request override)")
         engine = RulesEngine(req.url, cfg, db_url=req.db_url)
         try:
-            results = engine.run(only=req.only)
+            results = engine.run(only=req.only, trials=req.trials)
         except Exception as e:  # noqa: BLE001
             raise HTTPException(status_code=502,
                                 detail=f"Assessment failed: {e}") from e
@@ -284,6 +295,7 @@ def create_app() -> FastAPI:
             "target": req.url,
             "state_oracle": "database" if req.db_url else "api",
             "started_at": datetime.now(timezone.utc).isoformat(),
+            "trials": req.trials,
             "summary": engine.summary(results),
             "rules": [r.to_dict() for r in results],
         }

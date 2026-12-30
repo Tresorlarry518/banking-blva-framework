@@ -14,6 +14,7 @@ const PRESETS = [
 export default function App() {
   const [url, setUrl] = useState("http://127.0.0.1:5000");
   const [dbUrl, setDbUrl] = useState("");
+  const [trials, setTrials] = useState(1);
   const [allowExternal, setAllowExternal] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
@@ -44,6 +45,8 @@ export default function App() {
     try {
       const body = { url: url.trim(), allow_external: allowExternal };
       if (dbUrl.trim()) body.db_url = dbUrl.trim();
+      const t = Math.max(1, Math.min(50, Number(trials) || 1));
+      if (t > 1) body.trials = t;
       const r = await runAssess(body);
       setResult(r);
       setHealth("up");
@@ -104,6 +107,17 @@ export default function App() {
             placeholder="postgresql://postgres:postgres@127.0.0.1:5432/vulnerable_bank"
           />
         </div>
+        <div className="field" style={{ maxWidth: 110 }}>
+          <label>Trials / rule</label>
+          <input
+            type="number"
+            min="1"
+            max="50"
+            value={trials}
+            onChange={(e) => setTrials(e.target.value)}
+            title="Repeat each rule N times with fresh accounts and new transactions"
+          />
+        </div>
         <div className="field check">
           <input id="ext" type="checkbox" checked={allowExternal} onChange={(e) => setAllowExternal(e.target.checked)} />
           <label htmlFor="ext" style={{ textTransform: "none", letterSpacing: 0 }}>allow non-local target</label>
@@ -132,6 +146,9 @@ export default function App() {
           <div className="meta">
             Target: {fmtTarget(result)}
             {result.started_at ? ` · ${new Date(result.started_at).toLocaleString()}` : ""}
+            {result.trials > 1
+              ? ` · ${result.trials} trials/rule · ${(result.summary && result.summary.rule_evaluations) || result.trials * rules.length} independent rule-evaluations`
+              : ""}
           </div>
 
           <SummaryCards summary={result.summary} />

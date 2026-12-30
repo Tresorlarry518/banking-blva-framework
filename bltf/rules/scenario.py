@@ -82,6 +82,13 @@ class RuleResult:
     remediation: str = ""
     mapped_test_cases: List[str] = field(default_factory=list)
     duration_s: float = 0.0
+    # Repeated-trial evidence: each trial provisions fresh accounts and new
+    # transactions, so a flaw proven in N of N independent trials is stronger
+    # evidence than a single run. ``trials`` == 1 for a classic single run.
+    trials: int = 1
+    trials_violated: int = 0
+    trials_enforced: int = 0
+    trials_inconclusive: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -95,6 +102,10 @@ class RuleResult:
             "remediation": self.remediation,
             "mapped_test_cases": self.mapped_test_cases,
             "duration_s": self.duration_s,
+            "trials": self.trials,
+            "trials_violated": self.trials_violated,
+            "trials_enforced": self.trials_enforced,
+            "trials_inconclusive": self.trials_inconclusive,
             "references": [
                 {"label": r.label, "title": r.title, "url": r.url} for r in self.references
             ],

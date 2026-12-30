@@ -163,3 +163,6 @@ button.ghost:hover { color: var(--text); border-color: var(--accent); }
   width: 18px; height: 18px; border-radius: 4px; color: #0b1120;
   font-weight: 700; font-size: 11px;
 }
+
+/* Multi-trial N-of-N indicator under the verdict badge */
+.rules .row .trials { margin-top: 4px; font-size: 11px; color: var(--muted, #9aa6b2); letter-spacing: .2px; }

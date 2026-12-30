@@ -29,7 +29,16 @@ function RuleRow({ rule }) {
         <div className="name">{rule.name}</div>
         <div className="cat">{rule.category}</div>
         <div><span className={`sev ${sev}`}>{sev}</span></div>
-        <div><span className={`verdict ${rule.verdict}`}>{rule.verdict}</span></div>
+        <div>
+          <span className={`verdict ${rule.verdict}`}>{rule.verdict}</span>
+          {rule.trials > 1 && (
+            <div className="trials">
+              {rule.verdict === "ENFORCED"
+                ? `enforced in ${rule.trials_enforced}/${rule.trials} trials`
+                : `violated in ${rule.trials_violated}/${rule.trials} trials`}
+            </div>
+          )}
+        </div>
         <div className={`chev ${open ? "open" : ""}`}>›</div>
       </div>
       {open && (

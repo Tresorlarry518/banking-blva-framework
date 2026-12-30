@@ -51,7 +51,13 @@ def _console(results, summary, cfg, url, probe_kind):
           f"currency: {cfg.currency})")
     print("=" * 78)
     for r in results:
-        print(f"{r.rule_id}  {r.name:<38} {_MARK[r.verdict]}")
+        tag = ""
+        if getattr(r, "trials", 1) > 1:
+            if r.verdict == Verdict.ENFORCED:
+                tag = f"  {_DIM}[enforced in {r.trials_enforced}/{r.trials} trials]{_RST}"
+            else:
+                tag = f"  {_DIM}[violated in {r.trials_violated}/{r.trials} trials]{_RST}"
+        print(f"{r.rule_id}  {r.name:<38} {_MARK[r.verdict]}{tag}")
         for s in r.scenarios:
             tick = f"{_GREEN}ok{_RST}" if s.passed else (f"{_YEL}skip{_RST}" if s.error else f"{_RED}FAIL{_RST}")
             exp = s.expectation.value
@@ -108,6 +114,9 @@ def main() -> int:
     p.add_argument("--config", help="path to rules_config.json")
     p.add_argument("--db-url", help="PostgreSQL URL for ground-truth state verification")
     p.add_argument("--only", nargs="*", help="run only these rule ids, e.g. BR-003")
+    p.add_argument("--trials", type=int, default=1,
+                   help="repeat each rule N times with fresh accounts (default 1); "
+                        "stronger evidence, e.g. --trials 10 reports 'violated in N/N trials'")
     p.add_argument("--json", dest="json_path", help="write JSON findings")
     p.add_argument("--md", dest="md_path", help="write Markdown report")
     p.add_argument("--allow-external", action="store_true", help="permit a non-local target")
@@ -116,14 +125,18 @@ def main() -> int:
     _assert_local(args.url, args.allow_external)
     cfg = RulesConfig.load(args.config)
     engine = RulesEngine(args.url, cfg, db_url=args.db_url)
-    results = engine.run(only=args.only)
+    results = engine.run(only=args.only, trials=args.trials)
     summary = engine.summary(results)
     probe_kind = "database" if args.db_url else "api"
 
     _console(results, summary, cfg, args.url, probe_kind)
+    if args.trials > 1:
+        print(f"Trials per rule: {args.trials}  "
+              f"({summary['rule_evaluations']} independent rule-evaluations in total)\n")
 
     if args.json_path:
         payload = {"target": args.url, "state_oracle": probe_kind,
+                   "trials": args.trials,
                    "config": cfg.to_dict(), "summary": summary,
                    "rules": [r.to_dict() for r in results]}
         from bltf.core.cvss import enrich_result

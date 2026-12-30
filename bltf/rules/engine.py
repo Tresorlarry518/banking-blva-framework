@@ -103,8 +103,36 @@ class RulesEngine:
             return Verdict.INCONCLUSIVE
         return Verdict.ENFORCED
 
+    def _run_scenarios(self, rule, env) -> List[ScenarioResult]:
+        """Execute one rule's scenario set once (provisioning fresh accounts)."""
+        scen_results: List[ScenarioResult] = []
+        for scenario in rule.scenarios(env):
+            try:
+                res = scenario.run()
+            except Exception as e:  # noqa: BLE001 - never let one scenario kill the run
+                res = ScenarioResult(
+                    scenario_name=scenario.name,
+                    expectation=scenario.expectation,
+                    error=repr(e),
+                    evidence=[f"Scenario raised: {e!r}"],
+                )
+            res.passed = self._passed(res)
+            scen_results.append(res)
+        return scen_results
+
     # -- run ---------------------------------------------------------------
-    def run(self, only: Optional[List[str]] = None) -> List[RuleResult]:
+    def run(self, only: Optional[List[str]] = None,
+            trials: int = 1) -> List[RuleResult]:
+        """Assess every enabled rule.
+
+        ``trials`` repeats each rule's scenario set that many times. Every trial
+        provisions new accounts and performs new transactions, so a rule proven
+        VIOLATED in N of N independent trials is stronger, reproducible evidence
+        than a single run. The headline verdict is VIOLATED if the flaw appears
+        in any trial, ENFORCED if every trial enforces it, otherwise
+        INCONCLUSIVE; the per-trial tally is recorded on the result.
+        """
+        trials = max(1, int(trials))
         self.preflight()
         self._probe = self._build_probe()
         self._admin = self._login_admin()
@@ -118,34 +146,52 @@ class RulesEngine:
                     continue
                 if not self.config.enabled(rid):
                     continue
-                rule = rule_cls()
                 t0 = time.time()
-                scen_results: List[ScenarioResult] = []
-                for scenario in rule.scenarios(env):
-                    try:
-                        res = scenario.run()
-                    except Exception as e:  # noqa: BLE001 - never let one scenario kill the run
-                        res = ScenarioResult(
-                            scenario_name=scenario.name,
-                            expectation=scenario.expectation,
-                            error=repr(e),
-                            evidence=[f"Scenario raised: {e!r}"],
-                        )
-                    res.passed = self._passed(res)
-                    scen_results.append(res)
+                n_viol = n_enf = n_inc = 0
+                representative: List[ScenarioResult] = []
+                for i in range(trials):
+                    rule = rule_cls()
+                    scen_results = self._run_scenarios(rule, env)
+                    v = self._verdict(scen_results)
+                    if v == Verdict.VIOLATED:
+                        n_viol += 1
+                        # prefer a violated trial's evidence as representative
+                        if not representative or n_viol == 1:
+                            representative = scen_results
+                    elif v == Verdict.ENFORCED:
+                        n_enf += 1
+                        if not representative:
+                            representative = scen_results
+                    else:
+                        n_inc += 1
+                        if not representative:
+                            representative = scen_results
+                # headline verdict across trials
+                if n_viol:
+                    verdict = Verdict.VIOLATED
+                elif n_enf == trials:
+                    verdict = Verdict.ENFORCED
+                else:
+                    verdict = Verdict.INCONCLUSIVE
+                # last rule instance carries the shared metadata
+                rule = rule_cls()
                 results.append(RuleResult(
                     rule_id=rule.rule_id,
                     name=rule.name,
                     description=rule.description,
                     category=rule.category,
                     severity=rule.severity,
-                    verdict=self._verdict(scen_results),
+                    verdict=verdict,
                     params=self.config.rule(rid),
-                    scenarios=scen_results,
+                    scenarios=representative,
                     references=list(rule.references),
                     remediation=rule.remediation,
                     mapped_test_cases=list(rule.mapped_test_cases),
                     duration_s=round(time.time() - t0, 3),
+                    trials=trials,
+                    trials_violated=n_viol,
+                    trials_enforced=n_enf,
+                    trials_inconclusive=n_inc,
                 ))
         finally:
             if self._probe:
@@ -158,9 +204,13 @@ class RulesEngine:
         counts = {v.value: 0 for v in Verdict}
         for r in results:
             counts[r.verdict.value] += 1
+        trials = max((r.trials for r in results), default=1)
         return {
             "total_rules": len(results),
             "violated": counts[Verdict.VIOLATED.value],
             "enforced": counts[Verdict.ENFORCED.value],
             "inconclusive": counts[Verdict.INCONCLUSIVE.value],
+            "trials": trials,
+            # total independent rule-evaluations performed (rules × trials)
+            "rule_evaluations": sum(r.trials for r in results),
         }

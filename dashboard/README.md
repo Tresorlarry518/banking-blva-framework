@@ -89,7 +89,26 @@ dashboard/
       SummaryCards.jsx
       Charts.jsx       # severity / verdict donuts, category + before-after bars (Recharts)
       RulesTable.jsx   # verdict badges + expandable scenarios & evidence
+      ZapPanel.jsx     # OWASP ZAP (Layer 4): severity bar + alert-type table
+  public/
+    zap_findings.json  # ZAP scan loaded by ZapPanel (replace to refresh)
 ```
+
+## OWASP ZAP panel (Layer 4)
+
+The dashboard shows an **OWASP ZAP (Layer 4)** section with the technical scan results
+beside the business-rule charts: a bar chart of alerts by severity and a table of the
+distinct alert types (with CWE and instance counts). It reads `public/zap_findings.json`,
+so it works with no backend and no CORS.
+
+To refresh it with a new scan, run the launcher and copy the output into `public/`:
+
+```bash
+python run_zap.py --url http://127.0.0.1:5000 --zap http://127.0.0.1:8080 --api-key KEY --json zap_findings.json
+copy zap_findings.json dashboard\public\zap_findings.json   # Windows (use cp on macOS/Linux)
+```
+
+Then reload the dashboard. A different location can be set with `VITE_ZAP_URL`.
 
 ## Troubleshooting
 

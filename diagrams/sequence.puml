@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+title BLVA Framework - Sequence Diagram of a Business-Logic Assessment Run
+
+actor "Security\nAnalyst" as A
+participant "React\nDashboard" as D
+participant "FastAPI\nbackend" as API
+participant "RulesEngine" as E
+participant "BusinessRule\n(BR-00x)" as R
+participant "Scenario" as S
+participant "BankClient" as C
+participant "StateProbe\n(API / DB)" as P
+database "Target Bank\n(vuln-bank)" as B
+
+A -> D : choose target, oracle, run
+D -> API : POST /assess {url, db_url, only}
+activate API
+API -> E : run(only)
+activate E
+E -> E : preflight() + provision identities
+E -> P : build probe (API or Postgres)
+
+loop for each enabled rule BR-001..BR-008
+  E -> R : scenarios(env)
+  activate R
+  R --> E : [ACCEPT scenario, REJECT scenario]
+  deactivate R
+  loop each scenario
+    E -> S : run()
+    activate S
+    S -> C : perform action (transfer / loan / card ...)
+    C -> B : HTTP request
+    B --> C : HTTP response
+    C --> S : http_accepted, status
+    S -> P : balance(account)
+    P -> B : read state (API or SQL)
+    B --> P : balance
+    P --> S : state_changed?
+    S --> E : ScenarioResult (evidence)
+    deactivate S
+  end
+  E -> E : _verdict(scenarios)
+end
+E -> E : enrich with CVSS v3.1
+E --> API : List<RuleResult> + summary
+deactivate E
+API -> API : cache last result
+API --> D : JSON findings (violated / enforced)
+deactivate API
+D --> A : charts, rules table, evidence
+A -> D : Export PDF
+D -> API : GET /report.pdf
+API --> D : PDF document
+@enduml

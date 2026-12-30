@@ -143,3 +143,18 @@ button.ghost:hover { color: var(--text); border-color: var(--accent); }
   .rules .row-head, .rules .row { grid-template-columns: 70px 1.3fr 80px 70px 24px; }
   .rules .cat { display: none; }
 }
+
+/* ---- OWASP ZAP (Layer 4) panel ---- */
+.zap-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.zap-table th {
+  text-align: left; color: #94a3b8; font-weight: 600; padding: 6px 8px;
+  position: sticky; top: 0; background: #1b2435; border-bottom: 1px solid #2a3448;
+}
+.zap-table td { padding: 6px 8px; border-bottom: 1px solid #222c3e; color: #cdd6e4; vertical-align: top; }
+.zap-table tr:last-child td { border-bottom: none; }
+.zap-cwe { color: #8aa0b6; white-space: nowrap; }
+.zap-sev {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 4px; color: #0b1120;
+  font-weight: 700; font-size: 11px;
+}

@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam componentStyle rectangle
+title BLVA Framework - Layered / Deployment View (5 Layers)
+
+actor "Security Analyst /\nAdministrator" as U
+
+package "Layer 1 - Presentation" {
+  [React Dashboard\n(Vite, Recharts)] as L1
+}
+package "Layer 2 - Service" {
+  [FastAPI backend\n/assess /rules /findings\n/report.pdf] as L2
+}
+package "Layer 3 - Business Logic Intelligence (core)" {
+  [RulesEngine\nBR-001..BR-008] as L3
+  [CVSS v3.1 scoring] as CV
+  [State oracle\nApi / Db probe] as PR
+  [BankClient] as BC
+}
+package "Layer 4 - Tool integration" {
+  [ZapScanner\n(OWASP ZAP client)] as L4
+}
+node "OWASP ZAP\ndaemon" as ZAPD <<external>>
+package "Layer 5 - Target under test" {
+  [vuln-bank\n(Flask)] as L5
+  database "PostgreSQL" as PG
+}
+
+U --> L1
+L1 --> L2 : HTTP / JSON
+L2 --> L3 : run assessment
+L3 --> CV
+L3 --> PR
+L3 --> BC
+BC --> L5 : HTTP (business actions)
+PR --> L5 : API balance
+PR ..> PG : SQL (DB ground-truth oracle)
+L5 --> PG
+L2 ..> L4 : optional external scan
+L4 --> ZAPD : ZAP REST API
+ZAPD --> L5 : spider + active scan
+@enduml

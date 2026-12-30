@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+title BLVA Framework - End-to-End Assessment Flow
+
+start
+:Load rules_config.json
+(currency, transfer limit,
+race threads, per-rule enable);
+:Validate target
+(refuse non-local unless --allow-external);
+:Preflight target reachable;
+:Build state oracle
+(API probe or Postgres DB probe);
+:Provision test identities
+(customers, merchant, admin);
+
+repeat :Next enabled rule (BR-001..BR-008);
+  :Build scenarios
+  (1 legitimate ACCEPT + 1+ rule-violating REJECT);
+  repeat :Run scenario;
+    :Perform action via BankClient (HTTP);
+    :Read account/DB state via probe;
+    :Record http_accepted + state_changed
+    + evidence;
+  repeat while (more scenarios?) is (yes)
+  ->no;
+  if (a REJECT scenario slipped through?) then (yes)
+    :verdict = VIOLATED;
+  elseif (an ACCEPT scenario failed?) then (yes)
+    :verdict = INCONCLUSIVE;
+  else (no)
+    :verdict = ENFORCED;
+  endif
+  :Attach CVSS v3.1 score + severity;
+repeat while (more rules?) is (yes)
+->no;
+
+:Aggregate RuleResults + summary;
+:Emit outputs
+(JSON, Markdown, PDF, dashboard);
+stop
+@enduml

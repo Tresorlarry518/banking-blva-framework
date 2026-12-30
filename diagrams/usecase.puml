@@ -1,0 +1,55 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+title BLVA Framework - Use Case Diagram (Security Analyst, Administrator)
+
+actor "Security\nAnalyst" as Analyst
+actor "Administrator" as Admin
+actor "Target Bank\n(vuln-bank)" as Bank <<external system>>
+actor "OWASP ZAP" as Zap <<external tool>>
+
+rectangle "Business Logic Vulnerability Assessment Framework" {
+  usecase "Configure business\nrules (BR-001..BR-008)" as UC_Cfg
+  usecase "Set target URL,\noracle and limits" as UC_Target
+  usecase "Run assessment" as UC_Run
+  usecase "Select state oracle\n(API / database)" as UC_Oracle
+  usecase "Evaluate business\nrule scenarios" as UC_Eval
+  usecase "Score severity\n(CVSS v3.1)" as UC_Cvss
+  usecase "View findings\n(dashboard)" as UC_View
+  usecase "Drill into rule\nevidence" as UC_Drill
+  usecase "Export PDF report" as UC_Pdf
+  usecase "Retest after\nremediation" as UC_Retest
+  usecase "Compare before /\nafter (secured)" as UC_Diff
+  usecase "Run ZAP scan" as UC_Zap
+}
+
+Admin --> UC_Cfg
+Admin --> UC_Target
+Analyst --> UC_Run
+Analyst --> UC_View
+Analyst --> UC_Pdf
+Analyst --> UC_Retest
+Analyst --> UC_Diff
+Analyst --> UC_Zap
+
+UC_Run .> UC_Oracle : <<include>>
+UC_Run .> UC_Eval : <<include>>
+UC_Eval .> UC_Cvss : <<include>>
+UC_Run .> UC_Zap : <<extend>>
+UC_View .> UC_Drill : <<extend>>
+UC_Retest .> UC_Run : <<include>>
+UC_Diff .> UC_Run : <<include>>
+
+UC_Eval --> Bank : HTTP + DB oracle
+UC_Zap --> Bank
+UC_Zap --> Zap
+
+note bottom of UC_Eval
+  Each rule runs a legitimate (ACCEPT) and a
+  rule-violating (REJECT) scenario, and checks
+  BOTH the HTTP response AND the account/DB
+  state before deciding a verdict.
+end note
+@enduml

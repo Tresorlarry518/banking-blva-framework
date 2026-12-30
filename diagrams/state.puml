@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+title BLVA Framework - State Diagram: Verdict of a Business Rule
+
+[*] --> NOT_RUN
+NOT_RUN --> RUNNING : rule enabled\nscenarios built
+RUNNING --> ENFORCED : every scenario behaved\n(ACCEPT passed AND REJECT refused)
+RUNNING --> VIOLATED : a REJECT scenario\nwas accepted and state changed
+RUNNING --> INCONCLUSIVE : an ACCEPT scenario failed\nor a setup error occurred
+
+ENFORCED --> [*]
+VIOLATED --> [*]
+INCONCLUSIVE --> [*]
+
+note right of VIOLATED
+  Decided on BOTH the HTTP response
+  AND the account/DB state, not on
+  the status code alone.
+end note
+note bottom of NOT_RUN
+  A rule disabled in rules_config.json
+  is skipped and stays NOT_RUN.
+end note
+@enduml

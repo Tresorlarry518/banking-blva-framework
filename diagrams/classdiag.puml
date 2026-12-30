@@ -1,0 +1,127 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+title BLVA Framework - Class Diagram of the Business Rules Engine
+
+enum Expectation {
+  ACCEPT
+  REJECT
+}
+enum Verdict {
+  ENFORCED
+  VIOLATED
+  INCONCLUSIVE
+}
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFO
+}
+
+class RulesEngine {
+  - base_url : str
+  - config : RulesConfig
+  - db_url : str
+  + preflight()
+  + run(only) : List<RuleResult>
+  - _build_probe() : StateProbe
+  - _passed(res) : bool
+  - _verdict(scenarios) : Verdict
+  + summary(results) : dict
+}
+
+abstract class BusinessRule {
+  + rule_id : str
+  + name : str
+  + category : str
+  + severity : Severity
+  + references : List<Reference>
+  + remediation : str
+  + mapped_test_cases : List<str>
+  + {abstract} scenarios(env) : List<Scenario>
+}
+class BR001_AccountOwnership
+class BR002_SufficientBalance
+class BR003_TransferLimit
+class "... BR004-BR007 ..." as BRmore
+class BR008_ObjectPropertyLevel
+
+class Scenario {
+  + rule_id : str
+  + name : str
+  + expectation : Expectation
+  + valid : bool
+  + run() : ScenarioResult
+}
+class ScenarioResult {
+  + http_status : int
+  + http_accepted : bool
+  + state_changed : bool
+  + passed : bool
+  + evidence : List<str>
+}
+class RuleResult {
+  + rule_id : str
+  + verdict : Verdict
+  + severity : Severity
+  + duration_s : float
+  + to_dict() : dict
+}
+
+abstract class StateProbe {
+  + {abstract} balance(account) : float
+}
+class ApiStateProbe
+class DbStateProbe {
+  - db_url : str
+}
+
+class BankClient {
+  + login_account(u, p) : Account
+  + transfer(token, to, amount)
+  + request_loan() / approve_loan()
+  + create_card() / update_card()
+  + balance_of(acct) : float
+}
+class RulesConfig {
+  + load(path) : RulesConfig
+  + enabled(rule_id) : bool
+  + param(rule_id, key)
+}
+class Reference {
+  + label : str
+  + url : str
+}
+class ZapScanner {
+  + scan(target) : List<ZapFinding>
+}
+class "cvss.enrich_result()" as CVSS <<module>>
+
+BusinessRule <|-- BR001_AccountOwnership
+BusinessRule <|-- BR002_SufficientBalance
+BusinessRule <|-- BR003_TransferLimit
+BusinessRule <|-- BRmore
+BusinessRule <|-- BR008_ObjectPropertyLevel
+StateProbe <|-- ApiStateProbe
+StateProbe <|-- DbStateProbe
+
+RulesEngine "1" o-- "1" RulesConfig
+RulesEngine "1" o-- "1" BankClient
+RulesEngine "1" --> "1" StateProbe : uses
+RulesEngine "1" --> "*" BusinessRule : runs
+RulesEngine ..> RuleResult : produces
+RulesEngine ..> CVSS : enriches with
+BusinessRule "1" ..> "*" Scenario : builds
+Scenario "1" --> "1" ScenarioResult : run() returns
+Scenario --> Expectation
+RuleResult "1" *-- "*" ScenarioResult
+RuleResult --> Verdict
+RuleResult "1" o-- "*" Reference
+BusinessRule --> Severity
+ApiStateProbe ..> BankClient : balance via API
+ZapScanner ..> RuleResult : merge_into_result()
+@enduml

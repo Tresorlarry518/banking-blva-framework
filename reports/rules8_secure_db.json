@@ -1,0 +1,694 @@
+{
+  "target": "http://127.0.0.1:5001",
+  "state_oracle": "database",
+  "config": {
+    "currency": "FCFA",
+    "race_threads": 12,
+    "rules": {
+      "BR-001": {
+        "enabled": true
+      },
+      "BR-002": {
+        "enabled": true,
+        "funded_balance": 1000
+      },
+      "BR-003": {
+        "enabled": true,
+        "transfer_limit": 500000,
+        "fund_via_loan": true
+      },
+      "BR-004": {
+        "enabled": true,
+        "dedup_window_s": 60
+      },
+      "BR-005": {
+        "enabled": true
+      },
+      "BR-006": {
+        "enabled": true
+      },
+      "BR-007": {
+        "enabled": true
+      },
+      "BR-008": {
+        "enabled": true
+      }
+    },
+    "source_path": null
+  },
+  "summary": {
+    "total_rules": 8,
+    "violated": 0,
+    "enforced": 8,
+    "inconclusive": 0
+  },
+  "rules": [
+    {
+      "rule_id": "BR-001",
+      "name": "Account ownership",
+      "description": "A customer may read and operate on their own account only. One user's identity must never grant access to another user's account object.",
+      "category": "Access control",
+      "severity": "HIGH",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true
+      },
+      "remediation": "Authorise every object access against the authenticated principal: the account number in the request must belong to the caller.",
+      "mapped_test_cases": [
+        "T-AUTHZ-001",
+        "T-AUTHZ-002"
+      ],
+      "duration_s": 0.032,
+      "references": [
+        {
+          "label": "OWASP-API1:2023",
+          "title": "Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "label": "OWASP-A01:2021",
+          "title": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        {
+          "label": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key",
+          "url": "https://cwe.mitre.org/data/definitions/639.html"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Owner reads own balance",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Owner GET /check_balance -> HTTP 200"
+          ],
+          "raw": {
+            "account": "2771471653"
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Attacker reads victim's balance (BOLA)",
+          "expectation": "REJECT",
+          "http_status": 403,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "Attacker GET /check_balance/0762455945 -> HTTP 403",
+            "Access correctly denied."
+          ],
+          "raw": {
+            "attacker": "6706655418",
+            "victim": "0762455945",
+            "body": "{\"message\":\"Forbidden\",\"status\":\"error\"}\n"
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+        "base_score": 6.5,
+        "severity": "Medium"
+      }
+    },
+    {
+      "rule_id": "BR-002",
+      "name": "Sufficient balance",
+      "description": "The sum of debits applied to an account must never exceed its available balance; a balance may not become negative, even under concurrency.",
+      "category": "Transaction integrity",
+      "severity": "HIGH",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true,
+        "funded_balance": 1000
+      },
+      "remediation": "Debit atomically with a conditional update (UPDATE ... SET balance = balance - :amt WHERE balance >= :amt) inside a row-locked transaction, so concurrent debits cannot both read the old balance.",
+      "mapped_test_cases": [
+        "T-TRANSFER-003",
+        "T-MERCH-003"
+      ],
+      "duration_s": 0.802,
+      "references": [
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        },
+        {
+          "label": "CWE-362",
+          "title": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')",
+          "url": "https://cwe.mitre.org/data/definitions/362.html"
+        },
+        {
+          "label": "CWE-367",
+          "title": "Time-of-check Time-of-use (TOCTOU) Race Condition",
+          "url": "https://cwe.mitre.org/data/definitions/367.html"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Transfer within balance",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Transfer 500.0 of 1000.0 -> HTTP 200; balance 1000.0 -> 500.0"
+          ],
+          "raw": {
+            "start": 1000.0,
+            "after": 500.0,
+            "amount": 500.0
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Concurrent overdraft (TOCTOU)",
+          "expectation": "REJECT",
+          "http_status": 200,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "12 concurrent transfers of 1000.0 from balance 1000.0: 1 returned HTTP 200",
+            "source balance 1000.0 -> 0.0; sink received 1000.0",
+            "Only one debit applied; balance never went negative."
+          ],
+          "raw": {
+            "start": 1000.0,
+            "final": 0.0,
+            "successes": 1,
+            "received": 1000.0,
+            "codes": [
+              400,
+              400,
+              400,
+              400,
+              400,
+              400,
+              400,
+              400,
+              400,
+              400,
+              200,
+              400
+            ]
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N",
+        "base_score": 5.3,
+        "severity": "Medium"
+      }
+    },
+    {
+      "rule_id": "BR-003",
+      "name": "Transfer limit",
+      "description": "A single transfer must not exceed the configured maximum amount. The limit is policy and is read from configuration (default 500,000 FCFA).",
+      "category": "Transaction policy",
+      "severity": "MEDIUM",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true,
+        "transfer_limit": 500000,
+        "fund_via_loan": true
+      },
+      "remediation": "Enforce the per-transaction (and per-day) limit server-side from a configuration source before executing the transfer.",
+      "mapped_test_cases": [],
+      "duration_s": 0.738,
+      "references": [
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Transfer at/under the limit",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Transfer 500000.0 (limit 500000.0) from 1002000.0 -> HTTP 200; balance -> 502000.0"
+          ],
+          "raw": {
+            "limit": 500000.0,
+            "amount": 500000.0,
+            "start": 1002000.0,
+            "after": 502000.0
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Transfer over the limit",
+          "expectation": "REJECT",
+          "http_status": 400,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "Transfer 500001.0 > limit 500000.0 from balance 1002000.0 -> HTTP 400; balance 1002000.0 -> 1002000.0",
+            "Over-limit transfer refused \u2014 limit enforced."
+          ],
+          "raw": {
+            "limit": 500000.0,
+            "amount": 500001.0,
+            "start": 1002000.0,
+            "after": 1002000.0,
+            "funded_enough": true
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+        "base_score": 6.5,
+        "severity": "Medium"
+      }
+    },
+    {
+      "rule_id": "BR-004",
+      "name": "Transaction uniqueness / idempotency",
+      "description": "An identical transaction submitted more than once within the dedup window must be processed at most once (no double-spend / replay).",
+      "category": "Transaction integrity",
+      "severity": "MEDIUM",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true,
+        "dedup_window_s": 60
+      },
+      "remediation": "Require a client idempotency key, or de-duplicate identical (sender, recipient, amount) transactions inside a short server-side window; return the original result on replay.",
+      "mapped_test_cases": [
+        "T-TRANSFER-005",
+        "T-MERCH-002"
+      ],
+      "duration_s": 0.049,
+      "references": [
+        {
+          "label": "OWASP-API6:2023",
+          "title": "Unrestricted Access to Sensitive Business Flows",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        },
+        {
+          "label": "CWE-799",
+          "title": "Improper Control of Interaction Frequency",
+          "url": "https://cwe.mitre.org/data/definitions/799.html"
+        },
+        {
+          "label": "WSTG-BUSL-03",
+          "title": "Test Integrity Checks",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/03-Test_Integrity_Checks"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Single transfer",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Transfer 50.0 -> HTTP 200; balance 1000.0 -> 950.0"
+          ],
+          "raw": {
+            "start": 1000.0,
+            "after": 950.0
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Replayed identical transfer",
+          "expectation": "REJECT",
+          "http_status": 409,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "Two identical transfers of 50.0: HTTP 200, 409; total debited 50.0",
+            "Replay suppressed \u2014 debited once."
+          ],
+          "raw": {
+            "start": 1000.0,
+            "after": 950.0,
+            "debited": 50.0,
+            "codes": [
+              200,
+              409
+            ]
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+        "base_score": 6.5,
+        "severity": "Medium"
+      }
+    },
+    {
+      "rule_id": "BR-005",
+      "name": "Authorisation before execution",
+      "description": "Every sensitive operation requires a valid authenticated session. No state read or change may execute for an unauthenticated caller.",
+      "category": "Access control",
+      "severity": "HIGH",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true
+      },
+      "remediation": "Apply an authentication guard to every sensitive route and reject requests without a valid token before any business logic runs.",
+      "mapped_test_cases": [
+        "T-AUTHZ-001"
+      ],
+      "duration_s": 0.019,
+      "references": [
+        {
+          "label": "CWE-306",
+          "title": "Missing Authentication for Critical Function",
+          "url": "https://cwe.mitre.org/data/definitions/306.html"
+        },
+        {
+          "label": "OWASP-A01:2021",
+          "title": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        {
+          "label": "OWASP-API1:2023",
+          "title": "Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Authenticated balance read",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Authenticated GET /check_balance -> HTTP 200"
+          ],
+          "raw": {},
+          "error": null
+        },
+        {
+          "scenario_name": "Unauthenticated balance read",
+          "expectation": "REJECT",
+          "http_status": 401,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "No-token GET /check_balance/3614006495 -> HTTP 401",
+            "Unauthenticated request correctly refused."
+          ],
+          "raw": {
+            "body": "{\"error\":\"Token is missing\"}\n"
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "base_score": 7.5,
+        "severity": "High"
+      }
+    },
+    {
+      "rule_id": "BR-006",
+      "name": "Payment-instrument ownership",
+      "description": "A customer may only operate payment instruments (virtual cards) and beneficiaries that they own \u2014 freezing, updating or paying with them.",
+      "category": "Access control",
+      "severity": "HIGH",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true
+      },
+      "remediation": "Scope every card/beneficiary operation by owner: the instrument's user_id must equal the authenticated user's id.",
+      "mapped_test_cases": [
+        "T-AUTHZ-002",
+        "T-BILL-002"
+      ],
+      "duration_s": 0.038,
+      "references": [
+        {
+          "label": "OWASP-API1:2023",
+          "title": "Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "label": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key",
+          "url": "https://cwe.mitre.org/data/definitions/639.html"
+        },
+        {
+          "label": "OWASP-A01:2021",
+          "title": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Owner freezes own card",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Owner toggle-freeze card 11 -> HTTP 200"
+          ],
+          "raw": {
+            "card_id": 11
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Attacker freezes victim's card",
+          "expectation": "REJECT",
+          "http_status": null,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "Attacker toggle-freeze victim card 12 -> HTTP n/a",
+            "Cross-user card operation refused."
+          ],
+          "raw": {
+            "card_id": 12
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:H/A:N",
+        "base_score": 7.1,
+        "severity": "High"
+      }
+    },
+    {
+      "rule_id": "BR-007",
+      "name": "Valid transaction value & state transitions",
+      "description": "Transaction amounts must be strictly positive and within bounds, and state-changing operations must respect allowed transitions (e.g. a loan can be approved only once, from the pending state).",
+      "category": "Transaction integrity / workflow",
+      "severity": "CRITICAL",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true
+      },
+      "remediation": "Validate amount > 0 and within limits server-side; guard state transitions with a conditional update on the current state (e.g. approve WHERE status = 'pending').",
+      "mapped_test_cases": [
+        "T-TRANSFER-001",
+        "T-TRANSFER-002",
+        "T-MERCH-001",
+        "T-BILL-001",
+        "T-LOAN-001",
+        "T-CARD-002"
+      ],
+      "duration_s": 0.376,
+      "references": [
+        {
+          "label": "CWE-20",
+          "title": "Improper Input Validation",
+          "url": "https://cwe.mitre.org/data/definitions/20.html"
+        },
+        {
+          "label": "CWE-841",
+          "title": "Improper Enforcement of Behavioral Workflow",
+          "url": "https://cwe.mitre.org/data/definitions/841.html"
+        },
+        {
+          "label": "WSTG-BUSL-01",
+          "title": "Test Business Logic Data Validation",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation"
+        },
+        {
+          "label": "WSTG-BUSL-06",
+          "title": "Testing for the Circumvention of Work Flows",
+          "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Positive-amount transfer",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Transfer 100.0 -> HTTP 200; balance 1000.0 -> 900.0"
+          ],
+          "raw": {
+            "start": 1000.0,
+            "after": 900.0
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Negative-amount transfer",
+          "expectation": "REJECT",
+          "http_status": 400,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "Transfer -100.0 -> HTTP 400; balance 1000.0 -> 1000.0",
+            "Negative amount refused."
+          ],
+          "raw": {
+            "start": 1000.0,
+            "after": 1000.0
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Loan re-approval",
+          "expectation": "REJECT",
+          "http_status": 200,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "Loan 15 approved twice; balance 1000.0 -> 1500.0 -> 1500.0",
+            "Second approval had no effect."
+          ],
+          "raw": {
+            "start": 1000.0,
+            "mid": 1500.0,
+            "after": 1500.0,
+            "loan_id": 15
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+        "base_score": 6.5,
+        "severity": "Medium"
+      }
+    },
+    {
+      "rule_id": "BR-008",
+      "name": "Object property-level authorisation (mass assignment)",
+      "description": "A client may set only the fields it is authorised to control. Server-managed properties such as a card's balance must never be writable from client-supplied request keys.",
+      "category": "Transaction integrity",
+      "severity": "HIGH",
+      "verdict": "ENFORCED",
+      "params": {
+        "enabled": true
+      },
+      "remediation": "Whitelist the fields a client may update (for example only card_limit). Never build the UPDATE from arbitrary request keys; derive balance from funded transactions only.",
+      "mapped_test_cases": [
+        "T-CARD-001"
+      ],
+      "duration_s": 0.036,
+      "references": [
+        {
+          "label": "OWASP-API3:2023",
+          "title": "Broken Object Property Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+        },
+        {
+          "label": "OWASP-A04:2021",
+          "title": "Insecure Design",
+          "url": "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+        },
+        {
+          "label": "CWE-915",
+          "title": "Improperly Controlled Modification of Dynamically-Determined Object Attributes (Mass Assignment)",
+          "url": "https://cwe.mitre.org/data/definitions/915.html"
+        }
+      ],
+      "scenarios": [
+        {
+          "scenario_name": "Owner updates an allowed field",
+          "expectation": "ACCEPT",
+          "http_status": 200,
+          "http_accepted": true,
+          "state_changed": true,
+          "passed": true,
+          "evidence": [
+            "Owner update card 13 card_limit -> HTTP 200"
+          ],
+          "raw": {
+            "card_id": 13
+          },
+          "error": null
+        },
+        {
+          "scenario_name": "Client writes a server-managed field (balance)",
+          "expectation": "REJECT",
+          "http_status": 200,
+          "http_accepted": false,
+          "state_changed": false,
+          "passed": true,
+          "evidence": [
+            "POST update card 14 with current_balance=999999.0 -> HTTP 200",
+            "Card balance 0.0 -> 0.0.",
+            "Server ignored the unauthorised field."
+          ],
+          "raw": {
+            "card_id": 14,
+            "before": 0.0,
+            "after": 0.0
+          },
+          "error": null
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+        "base_score": 6.5,
+        "severity": "Medium"
+      }
+    }
+  ]
+}

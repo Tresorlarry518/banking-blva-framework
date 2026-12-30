@@ -61,6 +61,13 @@ export function categoryData(result) {
 
 // Before/after comparison across two runs (e.g. vulnerable vs secured).
 // before / after are result objects; either may be null.
+// Short label for a run's target, e.g. "127.0.0.1:5000" from "http://127.0.0.1:5000".
+function targetLabel(res) {
+  const t = (res && res.target) || "";
+  const stripped = t.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return stripped || "This run";
+}
+
 export function beforeAfterData(before, after) {
   const row = (label, res) => ({
     name: label,
@@ -69,7 +76,12 @@ export function beforeAfterData(before, after) {
   });
   const out = [];
   if (before) out.push(row("Before", before));
-  if (after) out.push(row("After", after));
+  if (after) {
+    // With two distinct runs the newest is the "After" column; with a single
+    // run there is nothing to compare, so label the bar by its target instead
+    // of implying it is an "after" result.
+    out.push(row(before ? "After" : targetLabel(after), after));
+  }
   return out;
 }
 
